@@ -46,6 +46,7 @@ h2{font-size:1.6rem;line-height:1.12;font-weight:780;font-stretch:88%;margin:0 0
 .aiuto{margin:.6rem 0 0;font-size:.97rem}.aiuto a{font-weight:700;white-space:nowrap}
 .app{background:var(--notte);color:#fff}
 .app .schede{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.app small{color:#b9c0e0}.app .schede small{color:#b9c0e0}.app .schede .n{background:var(--notte)}
 .app strong{font-size:1.7rem;margin-top:.8rem}
 main.largo{padding-top:1.75rem;padding-bottom:3rem}
 footer{padding:1.4rem 0 2.2rem;color:var(--grigio);font-size:.92rem}footer p{margin:0 0 .3rem}

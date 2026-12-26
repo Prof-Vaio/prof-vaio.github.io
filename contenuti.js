@@ -13,6 +13,8 @@ const MATERIALI = [
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
 ];
 const APP = [
-  { arte: "peso", titolo: "Getto del peso", testo: "Carica il video di un lancio e misura angolo, altezza e velocità di rilascio.", link: "getto-del-peso/" },
-  { arte: "plank", titolo: "Plank Check", testo: "La fotocamera controlla se caviglia, ginocchio, anca e spalla sono in linea.", link: "plank/plank-check.html" },
+  { arte: "movimento", titolo: "Squat, affondo, salto e corsa", testo: "Filma un compagno: l’app misura angoli, ripetizioni e differenze tra destra e sinistra.", tipo: "Serve un telefono o un computer. La prima analisi scarica circa 16 MB.", link: "movimento/" },
+  { arte: "tavoletta", titolo: "Tavoletta propriocettiva", testo: "Il telefono fissato sulla tavoletta ne misura l’inclinazione: test di equilibrio e giochi.", tipo: "Servono tavoletta, telefono, uno schermo e internet.", link: "tavoletta/" },
+  { arte: "plank", titolo: "Plank Check", testo: "La fotocamera controlla se caviglia, ginocchio, anca e spalla sono in linea.", tipo: "Serve un telefono con fotocamera.", link: "plank/plank-check.html" },
+  { arte: "peso", titolo: "Getto del peso", testo: "Carica il video di un lancio e misura angolo, altezza e velocità di rilascio.", tipo: "Serve il video di un lancio, ripreso di lato.", link: "getto-del-peso/" },
 ];
