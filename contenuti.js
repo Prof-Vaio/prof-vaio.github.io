@@ -7,9 +7,11 @@ const MATERIALI = [
   { classe: 1, arte: "fairplay", titolo: "Inventiamo un gioco di fair play", testo: "Il lavoro di gruppo, la scheda del gioco e come si viene valutati.", tipo: "Consegna e griglia", link: "consegne/fair-play.html" },
   { classe: 2, arte: "tema", titolo: "Il tema argomentativo", testo: "Come costruirlo dopo il film Le dolcissime e che cosa conta nel voto.", tipo: "Indicazioni e griglia", link: "consegne/tema-argomentativo.html" },
   { classe: 3, arte: "circuito", titolo: "Circuit training", testo: "Progettate e conducete una lezione. Con glossario degli esercizi in inglese.", tipo: "Consegna e griglia", link: "consegne/circuit-training.html" },
-  { classe: 3, arte: "integratori", titolo: "Gli integratori alimentari", testo: "Che cosa promettono, che cosa dicono le prove, come leggere le etichette.", tipo: "Dispensa PDF, 11 pagine", link: "file/integratori-alimentari.pdf" },
+  { classe: 3, arte: "integratori", titolo: "Gli integratori alimentari", testo: "Che cosa promettono, che cosa dicono le prove, come leggere le etichette.", tipo: "Dispensa, anche in PDF", link: "dispense/integratori-alimentari.html" },
+  { classe: 3, arte: "quiz", titolo: "Quiz: integratori alimentari", testo: "Dieci domande sulla dispensa, con la correzione subito.", tipo: "Ripasso, senza voto", link: "quiz.html?q=integratori" },
+  { classe: 3, arte: "inglese", titolo: "Quiz: esercizi in inglese", testo: "I nomi da usare nella scheda del circuit training.", tipo: "Ripasso, senza voto", link: "quiz.html?q=inglese" },
   { classe: 4, arte: "diario", titolo: "Il diario alimentare di una settimana", testo: "La consegna, le schede da compilare e una giornata di esempio.", tipo: "Consegna e schede", link: "consegne/diario-alimentare.html" },
-  { classe: 4, arte: "ascolto", titolo: "Disturbi del comportamento alimentare", testo: "Che cosa sono, da dove nascono, come si curano.", tipo: "Dispensa PDF, 6 pagine", link: "file/disturbi-alimentari.pdf", aiuto: true },
+  { classe: 4, arte: "ascolto", titolo: "Disturbi del comportamento alimentare", testo: "Che cosa sono, da dove nascono, come si curano.", tipo: "Dispensa, anche in PDF", link: "dispense/disturbi-alimentari.html", aiuto: true },
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
 ];
 const APP = [

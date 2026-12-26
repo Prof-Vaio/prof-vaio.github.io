@@ -1,0 +1,18 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz · Scienze motorie</title><meta name="theme-color" content="#171c3a"><link rel="icon" href="icona.svg"><link rel="stylesheet" href="stile.css">
+<style>.passi{display:flex;gap:5px;margin:0 0 1.4rem}.passi i{flex:1;height:8px;background:var(--riga)}.passi .si{background:#1f9d6b}.passi .no{background:var(--corallo)}.passi .ora{background:var(--testo)}
+.dom{font-size:1.6rem;line-height:1.18;font-weight:760;font-stretch:88%;margin:0 0 1.2rem;text-wrap:balance}.ris{display:grid;gap:.6rem}
+.ris button,.vai{font:600 1.08rem/1.3 Archivo,sans-serif;text-align:left;min-height:3.4rem;padding:.75rem 1rem;border:2px solid var(--testo);background:none;color:var(--testo);cursor:pointer}
+.ris button:disabled{opacity:1;cursor:default;border-color:var(--riga)}.ris .si{background:#1f9d6b!important;border-color:#1f9d6b!important;color:#fff}.ris .no{background:var(--corallo)!important;border-color:var(--corallo)!important;color:#171c3a}
+.vai{background:var(--blu);border-color:var(--blu);color:#fff;text-align:center;width:100%;margin-top:.9rem}.sp{min-height:3.5rem;margin:1.1rem 0 0}.punti{font-size:5.5rem;line-height:.9;font-weight:880;font-stretch:80%;margin:0 0 .6rem}</style></head><body>
+<header class="testa" style="--c:var(--sole)"><div class="largo"><a href="index.html#classe-3">Torna ai materiali</a><h1 id="t"></h1><p id="s"></p></div></header><main class="largo" id="m"></main>
+<script src="quiz.js"></script><script>
+const k=Q[new URLSearchParams(location.search).get('q')]||Q.integratori,m=document.getElementById('m'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+document.getElementById('t').textContent=k.titolo;document.getElementById('s').textContent=k.testo;let L,i,es,err;
+function via(l){L=l;i=0;es=[];err=[];dom()}
+function dom(){const q=L[i],ps=el('div','passi');L.forEach((_,n)=>ps.append(el('i',n<i?(es[n]?'si':'no'):n===i?'ora':'')));ps.setAttribute('role','img');ps.setAttribute('aria-label',`Domanda ${i+1} di ${L.length}`);
+ const h=el('h2','dom',q.d),r=el('div','ris'),p=el('p','sp');h.tabIndex=-1;p.setAttribute('role','status');
+ for(const o of mischia([q.r,...q.x])){const b=el('button','',o);b.type='button';b.onclick=()=>{const ok=o===q.r;es.push(ok);if(!ok)err.push(q);[...r.children].forEach(c=>{c.disabled=true;if(c.textContent===q.r)c.className='si'});if(!ok)b.className='no';ps.children[i].className=ok?'si':'no';p.textContent=(ok?'Giusto. ':'Non è questa. ')+q.p;const v=el('button','vai',i+1<L.length?'Avanti':'Vedi il risultato');v.type='button';v.onclick=()=>{++i<L.length?dom():fine()};p.after(v);v.focus()};r.append(b)}
+ m.replaceChildren(ps,h,r,p);if(i)h.focus()}
+function fine(){const n=es.filter(Boolean).length,a=[el('p','punti',`${n}/${L.length}`),el('p','',err.length?'Riprova quelle sbagliate: è il modo migliore per ricordarle.':'Tutte giuste. Riprova tra qualche giorno per fissarle.')];
+ if(err.length){const b=el('button','vai',err.length===1?'Ripeti quella sbagliata':`Ripeti le ${err.length} sbagliate`),e=err;b.onclick=()=>via(mischia(e));a.push(b)}const c=el('button','vai','Ricomincia da capo');c.onclick=()=>via(k.crea());a.push(c);m.replaceChildren(...a)}
+via(k.crea());</script></body></html>
