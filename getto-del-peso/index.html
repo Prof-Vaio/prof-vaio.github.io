@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizzatore di lancio del peso · v3</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b2430; --muted:#5b6675; --line:#d9dee6;
+  --acc:#0f766e; --acc-ink:#fff; --warn:#b45309; --ok:#15803d; --bad:#b91c1c;
+  --ref:#2563eb; --ground:#16a34a; --toe:#9333ea; --pt:#ef4444; --fit:#f59e0b; --vec:#0ea5e9;
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#12343b;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:1.15rem;margin:0}
+header .badge{font-size:.8rem;background:#ffffff22;padding:3px 10px;border-radius:99px}
+nav.tabs{display:flex;gap:4px;padding:8px 12px 0;background:#12343b}
+nav.tabs button{border:0;background:#ffffff18;color:#fff;padding:9px 16px;border-radius:8px 8px 0 0;font:inherit;cursor:pointer}
+nav.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:14px;max-width:1400px;margin:0 auto}
+section.tab{display:none}
+section.tab.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.card h2 .n{background:var(--acc);color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem}
+.card h2 .done{margin-left:auto;font-size:.8rem;color:var(--ok);font-weight:600}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;min-height:40px}
+button:hover{border-color:#9aa5b4}
+button.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.active,button.tool.active,button.tool.primary.active{outline:3px solid #f59e0b;background:#fff7e0;color:var(--ink);border-color:#f59e0b}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{color:var(--bad)}
+input[type=text],input[type=number],select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:40px;max-width:100%}
+label{font-size:.9rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.hint{font-size:.88rem;color:var(--muted);margin:4px 0}
+.msg{font-size:.9rem;padding:8px 10px;border-radius:8px;background:#eef6f5;border:1px solid #cfe5e2;margin:8px 0}
+.msg.warn{background:#fff6e5;border-color:#f3d9a4}
+#stage{position:relative;width:100%;background:#0b1013;border-radius:10px;overflow:hidden;aspect-ratio:16/9;touch-action:pan-y}
+#view{position:absolute;left:0;top:0;transform-origin:0 0}
+#view video,#view canvas{position:absolute;inset:0;width:100%;height:100%}
+#view canvas{cursor:crosshair}
+.zoomctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2;align-items:center}
+.zoomctl button{min-height:42px;min-width:42px;padding:2px;background:#ffffffe6;font-weight:700;font-size:1.15rem}
+.zoomctl .zl{font-size:.75rem;color:#fff;background:#0009;border-radius:6px;padding:1px 5px}
+.zoomctl .zl:empty{display:none}
+.toolbar{position:sticky;bottom:0;background:var(--card);padding:8px 0 4px;z-index:5;border-top:1px solid var(--line);margin-top:8px}
+.toolbar .tb{margin:0}
+.toolbar .tb button{padding:8px 10px}
+#toolHint{min-height:1.4em}
+body.focus{overflow:hidden}
+body.focus #focusWrap{position:fixed;inset:0;z-index:40;background:var(--card);display:flex;flex-direction:column;padding:6px;gap:2px}
+body.focus #stage{flex:1 1 auto;aspect-ratio:auto!important;min-height:0;border-radius:6px}
+body.focus .toolbar{position:static;padding:4px 0 0;margin-top:2px}
+body.focus .transport{margin-top:2px}
+body.focus #toolHint{display:none}
+#stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9fb0b8;text-align:center;padding:20px}
+#loupe{position:fixed;width:140px;height:140px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px #0008;pointer-events:none;display:none;z-index:50}
+.transport{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.transport input[type=range]{flex:1 1 200px;min-width:140px}
+.transport .t{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--muted)}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.res{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfd}
+.res .k{font-size:.78rem;color:var(--muted)}
+.res .v{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.res .u{font-size:.85rem;font-weight:400;color:var(--muted)}
+.res .e{font-size:.8rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;background:#fafbfc}
+.ptlist{max-height:150px;overflow:auto;font-size:.86rem}
+.ptlist span{display:inline-flex;gap:4px;align-items:center;background:#fff1f1;border:1px solid #f6c4c4;border-radius:99px;padding:1px 4px 1px 9px;margin:2px}
+.ptlist span button{min-height:0;padding:0 7px;border:0;background:transparent;color:var(--bad);font-size:1rem}
+.ok{color:var(--ok)} .warnc{color:var(--warn)} .badc{color:var(--bad)}
+.sim{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px}
+@media (max-width:900px){.sim{grid-template-columns:1fr}}
+.sim canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.slider{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:8px 0}
+details{margin:6px 0} summary{cursor:pointer;color:var(--acc);font-weight:600}
+code{background:#eef1f5;padding:1px 5px;border-radius:5px}
+.guide h3{margin:14px 0 4px}
+.guide li{margin:3px 0}
+#printSheet{display:none}
+.guide .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.guide .scroll svg{min-width:640px}
+.guide table{min-width:640px}
+.guide td,.guide th{text-align:left;vertical-align:top}
+@media (max-width:600px){
+  nav.tabs{padding:6px 6px 0;gap:3px}
+  nav.tabs button{padding:8px 8px;font-size:.82rem}
+  header h1{font-size:1rem}
+  main{padding:8px}
+}
+@media print{
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{display:block!important;padding:10mm;font-size:11pt}
+  #printSheet img{max-width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Analizzatore di lancio del peso <small style="font-weight:400;opacity:.8">· v3</small></h1>
+  <span class="badge">🔒 Il video resta sul tuo dispositivo: nulla viene caricato online</span>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="analisi">1 · Analisi</button>
+  <button role="tab" aria-selected="false" data-tab="modello">2 · Modello</button>
+  <button role="tab" aria-selected="false" data-tab="registro">3 · Registro</button>
+  <button role="tab" aria-selected="false" data-tab="guida">Guida</button>
+</nav>
+
+<main>
+<!-- ================= ANALISI ================= -->
+<section class="tab on" id="tab-analisi">
+ <div class="grid">
+  <div>
+    <div class="card" id="viewerCard">
+     <div id="focusWrap">
+      <div id="stage">
+        <div id="view">
+          <video id="vid" muted playsinline preload="auto"></video>
+          <canvas id="cv" width="1280" height="720"></canvas>
+        </div>
+        <div class="empty" id="emptyMsg">Carica un video (passo 1) oppure prova i dati di esempio.</div>
+        <div class="zoomctl">
+          <button id="z-in" aria-label="Ingrandisci">+</button>
+          <button id="z-out" aria-label="Riduci">−</button>
+          <button id="z-fit" aria-label="Vista intera" title="Vista intera">⤢</button>
+          <span class="zl" id="zl"></span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="row tb">
+          <button id="b-m1" title="Fotogramma precedente (←)">◀ −1</button>
+          <button id="b-p1" title="Fotogramma successivo (→)">+1 ▶</button>
+          <button class="tool" data-tool="ref">Riferimento</button>
+          <button class="tool" data-tool="ground">Terreno</button>
+          <button class="tool" data-tool="toe">Pedana</button>
+          <button class="tool primary" data-tool="ball">● Peso</button>
+          <button id="b-focus" title="Schermo intero">⛶ Schermo intero</button>
+        </div>
+        <div class="row" id="refForm" style="display:none">
+          <label for="refLen">Lunghezza reale del riferimento (m)</label>
+          <input type="number" id="refLen" step="0.01" min="0.05" value="1" style="width:100px" inputmode="decimal">
+          <button class="primary" id="refOk">Conferma</button>
+        </div>
+        <div class="hint" id="toolHint"></div>
+      </div>
+      <div class="transport">
+        <button id="b-m10" title="10 fotogrammi indietro">⏮ −10</button>
+        <input type="range" id="seek" min="0" max="0" value="0" aria-label="Posizione nel video">
+        <button id="b-p10" title="10 fotogrammi avanti">+10 ⏭</button>
+        <span class="t" id="tInfo">—</span>
+      </div>
+     </div>
+      <div class="hint">Al telefono: <b>due dita</b> per ingrandire e spostarti, poi <b>tocca, trascina guardando la lente e rilascia</b>. Al computer: rotellina per lo zoom, tasti ← → (Maiusc per 10 fotogrammi).</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" id="c1">
+      <h2><span class="n">1</span> Video <span class="done" id="d1"></span></h2>
+      <div class="row">
+        <input type="file" id="file" accept="video/*" aria-label="Scegli il video">
+      </div>
+      <div class="row">
+        <label for="fileFps">Fotogrammi al secondo (fps) del video</label>
+        <select id="fileFps">
+          <option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option><option>100</option><option>120</option><option>240</option>
+        </select>
+        <button id="b-detect" title="Prova a stimare gli fps riproducendo il video per un istante">Rileva</button>
+      </div>
+      <details>
+        <summary>Avanzate: video in slow-motion</summary>
+        <div class="row">
+          <label for="capFps">fps reali di ripresa</label>
+          <input type="number" id="capFps" min="1" max="2000" placeholder="uguale al video" style="width:150px">
+        </div>
+        <div class="hint">Se il filmato è stato girato a 240 fps ma il file è rallentato, scrivi qui 240. Serve perché il tempo fisico tra due fotogrammi è 1/fps di ripresa.</div>
+      </details>
+      <div class="row"><button id="b-demo">Prova con dati di esempio</button></div>
+      <div class="msg warn" id="restoreMsg" style="display:none"><span id="restoreTxt"></span> <button id="restoreDiscard">Scarta</button></div>
+      <div class="hint">Prima di filmare leggi <a href="#" id="toGuide">come disporsi per la ripresa</a>: da lì dipende la qualità di tutte le misure.</div>
+      <div class="msg" id="fpsMsg" style="display:none"></div>
+    </div>
+
+    <div class="card" id="c2">
+      <h2><span class="n">2</span> Scala e terreno <span class="done" id="d2"></span></h2>
+      <div class="row">
+        <button class="tool" data-tool="ref">Riferimento (2 punti)</button>
+        <button class="tool" data-tool="ground">Terreno (2 punti)</button>
+        <button class="tool" data-tool="toe">Pedana (1 punto, facoltativo)</button>
+      </div>
+      <div class="hint">Riferimento: un'asta o due coni a distanza nota, <b>sullo stesso piano del lancio</b>. Terreno: due punti sulla linea del suolo, lontani tra loro (corregge anche l'inclinazione della camera).</div>
+    </div>
+
+    <div class="card" id="c3">
+      <h2><span class="n">3</span> Traiettoria del peso <span class="done" id="d3"></span></h2>
+      <div class="row">
+        <button class="tool primary" data-tool="ball">● Segna il peso</button>
+        <label for="step">dopo ogni clic avanza di</label>
+        <select id="step"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select>
+        <span class="hint" style="margin:0">fotogrammi</span>
+      </div>
+      <div class="hint"><b>Il primo punto deve essere il primo fotogramma in cui il peso si è staccato dalla mano.</b> Poi segna il centro del peso su almeno 6 fotogrammi lungo il volo.</div>
+      <div class="ptlist" id="ptlist"></div>
+      <div class="row"><button class="danger" id="b-clearpts">Cancella i punti</button></div>
+    </div>
+
+    <div class="card" id="resultsCard">
+      <h2><span class="n">4</span> Risultati <span class="done" id="d4"></span></h2>
+      <div id="resEmpty" class="hint">Servono scala, terreno e almeno 4 punti del peso.</div>
+      <div id="resBox" style="display:none">
+        <div class="results">
+          <div class="res"><div class="k">Velocità di rilascio v₀</div><div class="v" id="r-v">—</div><div class="e" id="r-ve"></div></div>
+          <div class="res"><div class="k">Angolo di rilascio θ</div><div class="v" id="r-th">—</div><div class="e" id="r-the"></div></div>
+          <div class="res"><div class="k">Altezza di rilascio h</div><div class="v" id="r-h">—</div><div class="e" id="r-he"></div></div>
+          <div class="res"><div class="k" id="r-Rk">Gittata prevista</div><div class="v" id="r-R">—</div><div class="e" id="r-Re"></div></div>
+        </div>
+        <div class="msg" id="r-opt"></div>
+        <div class="msg" id="r-qual"></div>
+        <details>
+          <summary>Per la matematica: la parabola y = ax² + bx + c</summary>
+          <div id="r-math" class="hint"></div>
+        </details>
+        <div class="row" style="margin-top:10px">
+          <label for="pairName">Coppia</label><input type="text" id="pairName" placeholder="es. Rossi-Bianchi" style="width:150px">
+          <label for="phase">Fase</label>
+          <select id="phase"><option>Baseline</option><option>Rilancio</option></select>
+        </div>
+        <div class="row">
+          <label for="rMeas">Gittata misurata col metro (m, facoltativa)</label>
+          <input type="number" id="rMeas" step="0.01" min="0" style="width:100px">
+        </div>
+        <div class="row">
+          <button class="primary" id="b-save">Salva nel registro</button>
+          <button id="b-model">Apri nel modello →</button>
+          <button id="b-print">Stampa scheda</button>
+        </div>
+        <div class="msg" id="saveMsg" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= MODELLO ================= -->
+<section class="tab" id="tab-modello">
+ <div class="sim">
+  <div class="card">
+    <h2>Parametri del lancio</h2>
+    <div class="slider"><label for="s-v">v₀ (m/s)</label><input type="range" id="s-v" min="3" max="12" step="0.1" value="7"><output id="o-v"></output></div>
+    <div class="slider"><label for="s-th">θ (°)</label><input type="range" id="s-th" min="5" max="70" step="0.5" value="37"><output id="o-th"></output></div>
+    <div class="slider"><label for="s-h">h (m)</label><input type="range" id="s-h" min="0.5" max="2.6" step="0.05" value="1.8"><output id="o-h"></output></div>
+    <div class="row"><button id="b-fromres">Usa i valori dell'ultimo lancio analizzato</button></div>
+    <div class="msg" id="simText"></div>
+    <div class="hint">Modello ideale: nessuna resistenza dell'aria, accelerazione costante g = 9,81 m/s². Nel lancio reale v₀ <i>dipende</i> da θ: se alzi troppo l'angolo di solito perdi velocità, e il modello non lo sa.</div>
+  </div>
+  <div>
+    <div class="card"><h2>Traiettoria</h2><canvas id="simCv" width="720" height="360"></canvas></div>
+    <div class="card"><h2>Gittata in funzione dell'angolo (v₀ e h fissi)</h2><canvas id="angCv" width="720" height="300"></canvas></div>
+    <div class="card">
+      <h2>E se cambiassi…?</h2>
+      <table id="whatif"></table>
+      <div class="hint">Confronta quanto ottieni agendo sull'angolo, sull'altezza o sulla velocità. Poi formula la tua ipotesi per il rilancio e verificala.</div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= REGISTRO ================= -->
+<section class="tab" id="tab-registro">
+  <div class="card">
+    <h2>Lanci salvati</h2>
+    <div class="row">
+      <button id="b-csv" class="primary">Esporta CSV (Excel)</button>
+      <button id="b-clearall" class="danger">Svuota il registro</button>
+    </div>
+    <div class="hint">I dati sono salvati solo in questo browser. Esporta il CSV per condividerli o conservarli. Nel CSV il separatore è il punto e virgola e i decimali hanno la virgola, per aprirlo direttamente in Excel in italiano.</div>
+    <div style="overflow:auto"><table id="regTable"></table></div>
+  </div>
+  <div class="card">
+    <h2>Confronto per coppia: Baseline → Rilancio</h2>
+    <div style="overflow:auto"><table id="statTable"></table></div>
+    <div class="hint">Medie e deviazione standard (±) sui tentativi di ciascuna fase. Un cambiamento più piccolo della deviazione standard non si distingue dalla normale variabilità tra un lancio e l'altro.</div>
+  </div>
+</section>
+
+<!-- ================= GUIDA ================= -->
+<section class="tab" id="tab-guida">
+  <div class="card guide">
+    <h2>Come disporsi per la ripresa</h2>
+    <p>Il sito misura in metri quello che vede in pixel. Funziona solo se il volo del peso avviene <b>su un piano parallelo allo schermo del telefono</b> e se il riferimento sta <b>sullo stesso piano</b>. Quasi tutti gli errori grandi vengono dalla posizione della camera, non dai clic.</p>
+
+    <h3>Lo schema (vista dall'alto)</h3>
+    <div class="scroll"><svg viewBox="0 0 720 430" style="width:100%;max-width:720px;background:#f7faf8;border:1px solid var(--line);border-radius:10px" role="img" aria-label="Schema dall'alto: pedana, settore di lancio, telefono a 8-10 metri di lato, perpendicolare alla direzione del lancio">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+      <path d="M140,190 L640,32 L640,348 Z" fill="#fde68a55" stroke="#d97706" stroke-dasharray="6 5"/>
+      <text x="520" y="120" font-size="14" fill="#92400e">settore di caduta</text>
+      <text x="520" y="138" font-size="14" fill="#92400e">(nessuno qui dentro)</text>
+      <circle cx="140" cy="190" r="22" fill="#e5e7eb" stroke="#334155" stroke-width="2"/>
+      <text x="96" y="160" font-size="14" fill="#334155">pedana</text>
+      <circle cx="140" cy="190" r="6" fill="#c9a227" stroke="#7c5e00" stroke-width="2"/>
+      <text x="20" y="240" font-size="13" fill="#7c5e00">asta da 1 m tenuta</text>
+      <text x="20" y="256" font-size="13" fill="#7c5e00">verticale sulla pedana</text>
+      <text x="20" y="272" font-size="13" fill="#7c5e00">(solo i primi secondi)</text>
+      <line x1="165" y1="190" x2="290" y2="190" stroke="#0f766e" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="175" y="180" font-size="14" fill="#0f766e">direzione del lancio</text>
+      <circle cx="290" cy="190" r="6" fill="#0f766e"/><text x="300" y="210" font-size="13" fill="#0f766e">caduta ≈ 6–8 m</text>
+      <path d="M210,380 L30,150 L390,150 Z" fill="#93c5fd33" stroke="#60a5fa" stroke-dasharray="4 4"/>
+      <text x="300" y="160" font-size="13" fill="#2563eb">campo inquadrato (≈ 10 m)</text>
+      <rect x="196" y="380" width="28" height="18" rx="3" fill="#1e293b"/><circle cx="210" cy="389" r="5" fill="#93c5fd"/>
+      <text x="234" y="396" font-size="14" fill="#1e293b">telefono su treppiede, in orizzontale, obiettivo 1×</text>
+      <line x1="200" y1="370" x2="200" y2="198" stroke="#334155" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="120" y="300" font-size="15" font-weight="700" fill="#334155">8–10 m</text>
+      <line x1="140" y1="418" x2="210" y2="418" stroke="#334155" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="140" y1="212" x2="140" y2="424" stroke="#94a3b8" stroke-dasharray="3 4"/>
+      <text x="150" y="412" font-size="13" fill="#334155">≈ 3 m</text>
+      <text x="420" y="270" font-size="13" fill="#334155">L'asse della camera è perpendicolare</text>
+      <text x="420" y="287" font-size="13" fill="#334155">alla direzione del lancio (angolo retto).</text>
+      <text x="420" y="304" font-size="13" fill="#334155">Destrimano: camera alla sua destra,</text>
+      <text x="420" y="321" font-size="13" fill="#334155">così il braccio non copre il peso.</text>
+    </svg></div>
+    <p class="hint">Al telefono scorri lo schema e la tabella di lato.</p>
+
+    <h3>Prima di premere REC</h3>
+    <ol>
+      <li><b>Telefono in orizzontale</b>, obiettivo <b>1×</b> (non 0,5×: il grandangolo deforma i bordi). Slow-motion a 120 o 240 fps se c'è, altrimenti almeno 60 fps.</li>
+      <li><b>Treppiede o appoggio stabile</b> a circa 1,5 m da terra, in bolla (attiva la griglia della fotocamera e allinea l'orizzonte).</li>
+      <li><b>Posizione:</b> a 8–10 m di lato, dal lato del braccio di lancio, allineato a circa 3 m davanti alla pedana. Il telefono "guarda" ad angolo retto la direzione del lancio. Sei fuori dal settore.</li>
+      <li><b>Inquadratura:</b> si vedono la pedana, la linea del terreno e i primi metri del volo. Il volo deve stare nella parte centrale dell'immagine, non sui bordi.</li>
+      <li><b>Riferimento:</b> avvia la registrazione e filma per 2–3 secondi un compagno che tiene <b>un'asta da 1 m verticale sopra il centro della pedana</b>. Poi esce dalla pedana e dal settore, senza fermare la registrazione. La scala si prende da questi primi fotogrammi.</li>
+      <li><b>Lancio.</b> Ferma la registrazione dopo la caduta. Un video per ogni lancio.</li>
+    </ol>
+    <p class="hint">Perché l'asta sulla pedana? Perché il peso vola proprio sopra la linea che parte dal centro della pedana: è lì il "piano del lancio". Un'asta appoggiata a un muro o tenuta a lato della pedana è a una distanza diversa dalla camera e sbaglia la scala.</p>
+
+    <h3>Giusto e sbagliato: esempi con i numeri</h3>
+    <p class="hint">Esempio di riferimento: lancio vero con v₀ = 7,0 m/s, θ = 38°, h = 1,80 m, camera a 8 m. Ecco cosa misurerebbe il sito con ciascun errore.</p>
+    <div style="overflow:auto"><table>
+      <tr><th>Errore</th><th>Cosa succede</th><th>Che cosa misura il sito</th><th>Il controllo con g lo segnala?</th></tr>
+      <tr><td>Asta <b>1 m più vicina</b> alla camera del lanciatore (a 7 m invece che a 8 m)</td><td>L'asta sembra più grande: la scala è sbagliata del 12,5% e tutte le lunghezze escono più corte</td><td>v₀ ≈ 6,1 m/s, h ≈ 1,58 m, θ giusto</td><td class="ok">Sì: g ≈ 8,6 m/s²</td></tr>
+      <tr><td>Camera <b>ruotata di 20°</b> invece che perpendicolare</td><td>Le distanze orizzontali si accorciano (circa del 6%), quelle verticali no</td><td>θ ≈ 40° invece di 38°, v₀ ≈ 6,7 m/s</td><td class="badc">No: g resta giusta. Per questo la perpendicolarità va curata prima</td></tr>
+      <tr><td>Peso lanciato <b>verso la camera</b> o lontano da essa</td><td>Durante il volo il peso cambia distanza dalla camera: la scala cambia mentre vola</td><td>Traiettoria deformata, numeri poco affidabili</td><td class="warnc">Spesso sì: g sbagliata o scarto alto</td></tr>
+      <tr><td><b>Grandangolo 0,5×</b> o camera troppo vicina (2–3 m)</td><td>L'immagine è curva verso i bordi; il volo attraversa zone deformate</td><td>Errori di alcuni %, più grandi ai bordi</td><td class="warnc">A volte</td></tr>
+      <tr><td><b>Camera a mano</b></td><td>L'inquadratura si sposta: scala e terreno valgono solo per il primo fotogramma</td><td>Numeri casuali</td><td class="warnc">Spesso sì</td></tr>
+      <tr><td><b>30 fps</b> invece di 60 o 240</td><td>Il peso si sposta di circa 23 cm tra un fotogramma e l'altro (12 cm a 60 fps, 3 cm a 240 fps): pochi punti e rilascio impreciso</td><td>Incertezze più grandi, h e θ poco precisi</td><td class="warnc">Solo se gli fps impostati sono sbagliati (con 30 invece di 60, g esce circa 2,5)</td></tr>
+      <tr><td>Telefono <b>in verticale</b></td><td>Campo stretto: il volo esce subito dall'inquadratura</td><td>Troppo pochi punti</td><td>—</td></tr>
+    </table></div>
+    <p class="hint">Regola pratica: se la g stimata è lontana da 9,8, c'è un problema di scala, di fps o di profondità. Se è giusta non è detto che tutto sia giusto: la perpendicolarità della camera va controllata a occhio prima di filmare.</p>
+
+    <h3>Sicurezza e privacy</h3>
+    <ul>
+      <li>Attrezzo adatto all'età (peso scolastico o palla medica), un solo lanciatore alla volta, nessuno nel settore di caduta, chi filma resta fuori dal settore.</li>
+      <li>Il video resta sul telefono: il sito non lo carica da nessuna parte. Filmate solo per l'attività, non pubblicate i video e cancellateli a fine UdA.</li>
+    </ul>
+    <h3>Come funziona l'analisi</h3>
+    <ul>
+      <li>Il sito converte i pixel in metri con la scala del riferimento e ruota gli assi lungo la linea del terreno.</li>
+      <li>Con i punti segnati stima la traiettoria <b>per minimi quadrati</b>: x(t) = x₀ + vₓ·t e y(t) = y₀ + v_y·t − ½·g·t², con g = 9,81 fissata. Da qui: v₀ = √(vₓ² + v_y²), θ = atan(v_y / vₓ), h = y₀.</li>
+      <li>L'incertezza (±) è calcolata ripetendo l'analisi togliendo un punto alla volta (metodo <i>jackknife</i>).</li>
+      <li><b>Controllo di qualità:</b> rifacendo il fit lasciando libera g, dovrebbe uscire circa 9,8 m/s². Se esce molto diverso, scala o fps sono sbagliati, oppure la camera non era perpendicolare.</li>
+      <li>Metodo "matematico": la stessa traiettoria come parabola y = ax² + bx + c, da cui si risale a θ e v₀ attraverso i coefficienti.</li>
+    </ul>
+    <h3>Limiti</h3>
+    <ul>
+      <li>Il lancio deve avvenire (circa) nel piano parallelo alla camera. Se il peso si sposta in profondità, le misure sono distorte.</li>
+      <li>Se il lanciatore è più vicino o più lontano dalla camera rispetto al riferimento, la scala è sbagliata nella stessa proporzione.</li>
+      <li>Il modello ignora la resistenza dell'aria: accettabile per un peso, non per una palla leggera.</li>
+      <li>L'altezza h è quella del <i>centro</i> del peso al momento in cui lo segni come primo punto.</li>
+      <li>La stima automatica degli fps è indicativa: se il video è in slow-motion o l'esito non ti convince, impostali a mano.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<canvas id="loupe" width="140" height="140"></canvas>
+<div id="printSheet"></div>
+
+<script>
+'use strict';
+/* ============================== utilità ============================== */
+const G = 9.81;
+const $ = s => document.querySelector(s);
+const fmt = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('it-IT', {minimumFractionDigits: d, maximumFractionDigits: d}) : '—';
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const sd = a => a.length < 2 ? NaN : Math.sqrt(a.reduce((s, x) => s + (x - mean(a)) ** 2, 0) / (a.length - 1));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+/* minimi quadrati polinomiali (equazioni normali, eliminazione di Gauss) */
+function polyfit(x, y, d) {
+  const n = d + 1, A = Array.from({length: n}, () => Array(n + 1).fill(0));
+  if (x.length < n) return null;
+  for (let i = 0; i < x.length; i++) {
+    const pw = [1];
+    for (let k = 1; k < 2 * n; k++) pw[k] = pw[k - 1] * x[i];
+    for (let r = 0; r < n; r++) { for (let c = 0; c < n; c++) A[r][c] += pw[r + c]; A[r][n] += pw[r] * y[i]; }
+  }
+  for (let i = 0; i < n; i++) {
+    let m = i;
+    for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r;
+    [A[i], A[m]] = [A[m], A[i]];
+    const p = A[i][i];
+    if (Math.abs(p) < 1e-12) return null;
+    for (let c = i; c <= n; c++) A[i][c] /= p;
+    for (let r = 0; r < n; r++) if (r !== i) { const f = A[r][i]; for (let c = i; c <= n; c++) A[r][c] -= f * A[i][c]; }
+  }
+  return A.map(r => r[n]);   // c0, c1, ..., cd
+}
+
+/* fisica del lancio */
+function rng(v, th, h) {   // gittata dal punto di rilascio, atterraggio a quota 0
+  const vx = v * Math.cos(th), vy = v * Math.sin(th);
+  return vx * (vy + Math.sqrt(vy * vy + 2 * G * Math.max(h, 0))) / G;
+}
+function thOpt(v, h) { return Math.atan(v / Math.sqrt(v * v + 2 * G * Math.max(h, 0))); }
+
+/* ============================== stato ============================== */
+const S = {
+  hasVideo: false, demo: false, W: 1280, H: 720,
+  fileFps: 30, capFps: 30, frame: 0, nFrames: 0,
+  ref: null, refDraft: null, ground: null, toe: null, pts: [],
+  tool: null, tmp: [], drag: null, ghost: null, result: null, videoName: ''
+};
+const vid = $('#vid'), cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage'), view = $('#view');
+const V = {z: 1, base: 1, Tx: 0, Ty: 0};   // vista: zoom e spostamento
+let objectUrl = null;
+
+/* ============================== calibrazione e coordinate ============================== */
+function buildCal() {
+  if (!S.ref || !S.ground) return null;
+  let a = S.ground.a, b = S.ground.b;
+  if (b.x < a.x) [a, b] = [b, a];
+  const L = Math.hypot(b.x - a.x, b.y - a.y);
+  const rl = Math.hypot(S.ref.b.x - S.ref.a.x, S.ref.b.y - S.ref.a.y);
+  if (L < 20 || rl < 5 || !(S.ref.L > 0)) return null;
+  const u = {x: (b.x - a.x) / L, y: (b.y - a.y) / L};
+  return {G1: a, u, up: {x: u.y, y: -u.x}, s: S.ref.L / rl};
+}
+function toWorld(p, cal, flip) {
+  const dx = p.x - cal.G1.x, dy = p.y - cal.G1.y;
+  return {X: (dx * cal.u.x + dy * cal.u.y) * cal.s * flip, Y: (dx * cal.up.x + dy * cal.up.y) * cal.s};
+}
+function toPixel(X, Y, cal, flip) {
+  const a = X / (cal.s * flip), b = Y / cal.s;
+  return {x: cal.G1.x + cal.u.x * a + cal.up.x * b, y: cal.G1.y + cal.u.y * a + cal.up.y * b};
+}
+
+/* ============================== analisi ============================== */
+function solve(P) {   // P: [{t,X,Y}] in coordinate del mondo (m, s)
+  const t = P.map(p => p.t);
+  const fx = polyfit(t, P.map(p => p.X), 1);
+  const fy = polyfit(t, P.map(p => p.Y + 0.5 * G * p.t * p.t), 1);
+  if (!fx || !fy) return null;
+  const vx = fx[1], vy = fy[1];
+  return {X0: fx[0], Y0: fy[0], vx, vy, v0: Math.hypot(vx, vy), th: Math.atan2(vy, vx)};
+}
+
+function analyze(pts, cal, capFps, toePx) {
+  if (!cal || pts.length < 3) return null;
+  const sp = [...pts].sort((a, b) => a.f - b.f), f0 = sp[0].f;
+  const build = flip => sp.map(p => ({t: (p.f - f0) / capFps, ...toWorld(p, cal, flip)}));
+  let flip = 1, P = build(1);
+  const probe = polyfit(P.map(p => p.t), P.map(p => p.X), 1);
+  if (!probe) return null;
+  if (probe[1] < 0) { flip = -1; P = build(-1); }
+  const best = solve(P);
+  if (!best || !(best.v0 > 0)) return null;
+  const h = Math.max(best.Y0, 0);
+  const R = rng(best.v0, best.th, h);
+  const out = {n: P.length, flip, v0: best.v0, th: best.th, h: best.Y0, R,
+               X0: best.X0, Y0: best.Y0, vx: best.vx, vy: best.vy, P};
+
+  // residuo (cm) del fit a g fissata
+  let ss = 0;
+  P.forEach(p => {
+    const ex = best.X0 + best.vx * p.t, ey = best.Y0 + best.vy * p.t - 0.5 * G * p.t * p.t;
+    ss += (p.X - ex) ** 2 + (p.Y - ey) ** 2;
+  });
+  out.rmsCm = Math.sqrt(ss / P.length) * 100;
+
+  // incertezze: jackknife (togliendo un punto alla volta)
+  if (P.length >= 5) {
+    const J = P.map((_, i) => solve(P.filter((__, j) => j !== i))).filter(Boolean);
+    const se = fn => {
+      const v = J.map(fn), m = mean(v);
+      return Math.sqrt((J.length - 1) / J.length * v.reduce((s, x) => s + (x - m) ** 2, 0));
+    };
+    out.seV = se(r => r.v0);
+    out.seTh = se(r => deg(r.th));
+    out.seH = se(r => r.Y0);
+    out.seR = se(r => rng(r.v0, r.th, Math.max(r.Y0, 0)));
+  }
+
+  // controllo di qualità: g stimata lasciando libera g
+  if (P.length >= 5) {
+    const q = polyfit(P.map(p => p.t), P.map(p => p.Y), 2);
+    if (q) out.gEst = -2 * q[2];
+  }
+
+  // metodo "matematico": parabola y = a x^2 + b x + c
+  if (P.length >= 4) {
+    const q = polyfit(P.map(p => p.X), P.map(p => p.Y), 2);
+    if (q) {
+      const [c, b, a] = q;
+      const slope = 2 * a * best.X0 + b;
+      const thm = Math.atan(slope);
+      const vm = a < 0 ? Math.sqrt(-G / (2 * a * Math.cos(thm) ** 2)) : NaN;
+      out.math = {a, b, c, thm, vm, hm: a * best.X0 ** 2 + b * best.X0 + c};
+    }
+  }
+
+  // ottimo teorico con v0 e h misurati
+  out.thOpt = thOpt(best.v0, h);
+  out.Ropt = rng(best.v0, out.thOpt, h);
+
+  // distanza dalla pedana
+  out.Xland = best.X0 + R;
+  if (toePx) {
+    out.Xtoe = toWorld(toePx, cal, flip).X;
+    out.Rofficial = out.Xland - out.Xtoe;
+    out.Xrelease = best.X0 - out.Xtoe;
+  }
+  return out;
+}
+
+/* ============================== disegno ============================== */
+const DEMO = {v: 7.2, th: 36, h: 1.85, X0: 0.4, fps: 60, relFrame: 10, G1: {x: 100, y: 640}, s: 1 / 150};
+function demoBall(f) {
+  const t = Math.max(0, (f - DEMO.relFrame) / DEMO.fps), th = rad(DEMO.th);
+  const X = DEMO.X0 + DEMO.v * Math.cos(th) * t;
+  const Y = Math.max(DEMO.h + DEMO.v * Math.sin(th) * t - 0.5 * G * t * t, 0.06);
+  return {x: DEMO.G1.x + X / DEMO.s, y: DEMO.G1.y - Y / DEMO.s};
+}
+function drawScene(g, f) {
+  const sky = g.createLinearGradient(0, 0, 0, S.H);
+  sky.addColorStop(0, '#9ec5e8'); sky.addColorStop(1, '#dbeaf6');
+  g.fillStyle = sky; g.fillRect(0, 0, S.W, S.H);
+  g.fillStyle = '#7a8f5a'; g.fillRect(0, 640, S.W, S.H - 640);
+  g.fillStyle = '#c9a227'; g.fillRect(56, 490, 8, 150);          // asta di riferimento
+  g.fillStyle = '#222'; g.beginPath();
+  const b = demoBall(f); g.arc(b.x, b.y, 12, 0, 7); g.fill();
+}
+
+function drawHandle(g, p, color, k, label) {
+  const ring = () => { g.beginPath(); g.arc(p.x, p.y, 7 * k, 0, 7);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { g.moveTo(p.x + dx * 7 * k, p.y + dy * 7 * k); g.lineTo(p.x + dx * 13 * k, p.y + dy * 13 * k); }); g.stroke(); };
+  g.strokeStyle = '#000000aa'; g.lineWidth = 4 * k; ring();          // contorno scuro per la leggibilità
+  g.strokeStyle = color; g.lineWidth = 2 * k; ring();                // il centro resta libero: si vede il peso
+  if (label) { g.font = `${12 * k}px system-ui,sans-serif`; g.lineWidth = 3 * k; g.strokeStyle = '#000000aa'; g.strokeText(label, p.x + 10 * k, p.y - 10 * k); g.fillStyle = color; g.fillText(label, p.x + 10 * k, p.y - 10 * k); }
+}
+
+function draw() {
+  const g = ctx, k = 1 / (V.base * V.z);   // dimensioni costanti sullo schermo, anche con lo zoom
+  g.clearRect(0, 0, S.W, S.H);
+  if (S.demo && !S.hasVideo) drawScene(g, S.frame);
+  g.lineCap = 'round';
+  const cal = buildCal();
+
+  // terreno
+  if (S.ground) {
+    g.strokeStyle = '#16a34a'; g.lineWidth = 2 * k; g.setLineDash([8 * k, 6 * k]);
+    const a = S.ground.a, b = S.ground.b, dx = b.x - a.x, dy = b.y - a.y;
+    g.beginPath(); g.moveTo(a.x - dx * 2, a.y - dy * 2); g.lineTo(b.x + dx * 2, b.y + dy * 2); g.stroke(); g.setLineDash([]);
+    drawHandle(g, a, '#16a34a', k); drawHandle(g, b, '#16a34a', k, 'terreno');
+  }
+  // riferimento
+  const rf = S.ref || S.refDraft;
+  if (rf) {
+    g.strokeStyle = '#2563eb'; g.lineWidth = 2.5 * k;
+    g.beginPath(); g.moveTo(rf.a.x, rf.a.y); g.lineTo(rf.b.x, rf.b.y); g.stroke();
+    drawHandle(g, rf.a, '#2563eb', k); drawHandle(g, rf.b, '#2563eb', k, S.ref ? fmt(S.ref.L, 2) + ' m' : '');
+  }
+  // pedana
+  if (S.toe) {
+    g.strokeStyle = '#9333ea'; g.lineWidth = 2 * k; g.setLineDash([4 * k, 5 * k]);
+    if (cal) {
+      const up = cal.up;
+      g.beginPath(); g.moveTo(S.toe.x - up.x * S.H, S.toe.y - up.y * S.H); g.lineTo(S.toe.x + up.x * S.H, S.toe.y + up.y * S.H); g.stroke();
+    }
+    g.setLineDash([]);
+    drawHandle(g, S.toe, '#9333ea', k, 'pedana');
+  }
+  // tratti in corso
+  S.tmp.forEach((p, i) => drawHandle(g, p, '#f59e0b', k, String(i + 1)));
+  if (S.ghost) drawHandle(g, S.ghost, '#f59e0b', k);
+
+  // risultato: parabola e vettore
+  const R = S.result;
+  if (R && cal) {
+    g.strokeStyle = '#f59e0b'; g.lineWidth = 3 * k;
+    g.beginPath();
+    const N = 80, cth = Math.cos(R.th), tth = Math.tan(R.th);
+    for (let i = 0; i <= N; i++) {
+      const dX = (R.R * i) / N, X = R.X0 + dX;
+      const Y = R.Y0 + dX * tth - G * dX * dX / (2 * R.v0 ** 2 * cth ** 2);
+      const p = toPixel(X, Y, cal, R.flip);
+      i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y);
+    }
+    g.stroke();
+    const p0 = toPixel(R.X0, R.Y0, cal, R.flip), len = R.v0 * 0.18;
+    const p1 = toPixel(R.X0 + len * Math.cos(R.th), R.Y0 + len * Math.sin(R.th), cal, R.flip);
+    g.strokeStyle = '#0ea5e9'; g.lineWidth = 3 * k;
+    g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
+    const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+    g.beginPath(); g.moveTo(p1.x, p1.y);
+    g.lineTo(p1.x - 12 * k * Math.cos(ang - 0.45), p1.y - 12 * k * Math.sin(ang - 0.45));
+    g.moveTo(p1.x, p1.y);
+    g.lineTo(p1.x - 12 * k * Math.cos(ang + 0.45), p1.y - 12 * k * Math.sin(ang + 0.45)); g.stroke();
+    const pl = toPixel(R.Xland, 0, cal, R.flip);
+    g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(pl.x, pl.y, 6 * k, 0, 7); g.fill();
+  }
+  // punti del peso
+  const firstF = S.pts.length ? Math.min(...S.pts.map(q => q.f)) : -1;
+  S.pts.forEach(p => {
+    const cur = p.f === S.frame;
+    drawHandle(g, p, cur ? '#ffffff' : '#ef4444', k, cur ? 'f' + p.f : (p.f === firstF ? 'rilascio' : ''));
+  });
+}
+
+/* ============================== video e fotogrammi ============================== */
+function setStageSize() {
+  stage.style.aspectRatio = `${S.W} / ${S.H}`;
+  cv.width = S.W; cv.height = S.H;
+  view.style.width = S.W + 'px'; view.style.height = S.H + 'px';
+  V.z = 1; layoutView();
+}
+function updateTransport() {
+  $('#seek').max = Math.max(0, S.nFrames - 1);
+  $('#seek').value = S.frame;
+  $('#tInfo').textContent = S.nFrames ? `fotogramma ${S.frame} / ${S.nFrames - 1} · t = ${fmt(S.frame / S.capFps, 3)} s` : '—';
+}
+function gotoFrame(f) {
+  if (!S.nFrames) return;
+  f = Math.max(0, Math.min(S.nFrames - 1, Math.round(f)));
+  S.frame = f;
+  if (S.hasVideo) vid.currentTime = (f + 0.5) / S.fileFps;
+  updateTransport(); draw();
+}
+vid.addEventListener('seeked', draw);
+
+function readFps() {
+  S.fileFps = parseFloat($('#fileFps').value) || 30;
+  const c = parseFloat($('#capFps').value);
+  S.capFps = c > 0 ? c : S.fileFps;
+}
+function setSelectFps(v) {
+  const sel = $('#fileFps');
+  if (![...sel.options].some(o => parseFloat(o.value) === v)) {
+    const o = document.createElement('option'); o.textContent = v; sel.appendChild(o);
+  }
+  sel.value = String(v);
+}
+function recountFrames() {
+  if (S.hasVideo && isFinite(vid.duration)) S.nFrames = Math.max(1, Math.floor(vid.duration * S.fileFps));
+}
+
+$('#file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (objectUrl) URL.revokeObjectURL(objectUrl);
+  objectUrl = URL.createObjectURL(f);
+  S.demo = false; S.hasVideo = true; S.videoName = f.name;
+  resetAnalysis();
+  vid.style.display = ''; $('#emptyMsg').style.display = 'none';
+  vid.src = objectUrl;
+});
+vid.addEventListener('loadedmetadata', async () => {
+  S.W = vid.videoWidth || 1280; S.H = vid.videoHeight || 720;
+  setStageSize(); recountFrames(); S.frame = 0;
+  updateTransport(); draw();
+  const R0 = pendingRestore;
+  if (R0 && Math.abs(R0.dur - vid.duration) < 0.06 && R0.W === S.W && R0.H === S.H) {
+    setSelectFps(R0.fileFps); $('#capFps').value = R0.capFps || ''; readFps(); recountFrames();
+    S.ref = R0.ref; S.ground = R0.ground; S.toe = R0.toe; S.pts = R0.pts || [];
+    pendingRestore = null; showRestoreBanner();
+    showFpsMsg('Analisi ripresa da dove l\'avevi lasciata.');
+    recalc(); gotoFrame(R0.frame || 0);
+  } else await detectFps(true);
+});
+vid.addEventListener('error', () => {
+  showFpsMsg('Non riesco a leggere questo video. Prova con un file mp4 (H.264) o con il formato originale del telefono.', true);
+});
+
+async function detectFps(auto) {
+  if (!S.hasVideo) return;
+  if (!vid.getVideoPlaybackQuality) { showFpsMsg('Il browser non permette la stima automatica: imposta gli fps a mano.', true); return; }
+  showFpsMsg('Stimo gli fps…');
+  try {
+    vid.currentTime = 0;
+    await new Promise(r => { const h = () => { vid.removeEventListener('seeked', h); r(); }; vid.addEventListener('seeked', h); setTimeout(r, 800); });
+    const q0 = vid.getVideoPlaybackQuality().totalVideoFrames, t0 = vid.currentTime;
+    await vid.play(); await sleep(700); vid.pause();
+    const q1 = vid.getVideoPlaybackQuality().totalVideoFrames, dt = vid.currentTime - t0;
+    if (dt < 0.2) throw new Error('breve');
+    const est = (q1 - q0) / dt;
+    const std = [24, 25, 30, 50, 60, 100, 120, 240];
+    const near = std.reduce((a, b) => Math.abs(b - est) < Math.abs(a - est) ? b : a);
+    const chosen = Math.abs(near - est) / near < 0.1 ? near : Math.round(est);
+    setSelectFps(chosen); readFps();
+    showFpsMsg(`Stima: circa ${fmt(est, 0)} fps → impostati ${chosen}. Se non corrisponde alla tua ripresa, correggili: da questo valore dipendono le velocità.`, est < 20 || est > 300);
+  } catch (e) {
+    showFpsMsg('Stima non riuscita: imposta gli fps a mano.', true);
+  }
+  readFps(); recountFrames(); gotoFrame(0);
+}
+function showFpsMsg(t, warn) {
+  const m = $('#fpsMsg'); m.style.display = ''; m.textContent = t; m.classList.toggle('warn', !!warn);
+}
+$('#b-detect').onclick = () => detectFps(false);
+$('#fileFps').onchange = () => {
+  const old = S.fileFps; readFps(); recountFrames();
+  const map = f => Math.max(0, Math.round((f + 0.5) * S.fileFps / old - 0.5));   // stesso istante del video
+  if (S.pts.length && old !== S.fileFps) {
+    const m = new Map(); S.pts.forEach(p => m.set(map(p.f), {...p, f: map(p.f)})); S.pts = [...m.values()];
+    showFpsMsg('Fps cambiati: i punti sono stati riassegnati ai fotogrammi corrispondenti. Controllali.', true);
+  }
+  gotoFrame(map(S.frame)); recalc();
+};
+$('#capFps').onchange = () => { readFps(); updateTransport(); recalc(); };
+
+/* trasporto */
+$('#b-m10').onclick = () => gotoFrame(S.frame - 10);
+$('#b-m1').onclick = () => gotoFrame(S.frame - 1);
+$('#b-p1').onclick = () => gotoFrame(S.frame + 1);
+$('#b-p10').onclick = () => gotoFrame(S.frame + 10);
+$('#seek').oninput = e => gotoFrame(+e.target.value);
+document.addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range') return;
+  if (!$('#tab-analisi').classList.contains('on')) return;
+  if (e.key === 'ArrowLeft') { gotoFrame(S.frame - (e.shiftKey ? 10 : 1)); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { gotoFrame(S.frame + (e.shiftKey ? 10 : 1)); e.preventDefault(); }
+  if (e.key === 'Escape' && document.body.classList.contains('focus')) $('#b-focus').click();
+});
+
+/* ============================== vista: zoom e spostamento ============================== */
+const stageRect = () => stage.getBoundingClientRect();
+function applyView() {
+  view.style.transform = `translate(${V.Tx}px,${V.Ty}px) scale(${V.base * V.z})`;
+  $('#zl').textContent = V.z > 1.01 ? '×' + fmt(V.z, 1) : '';
+  updateTouchAction(); draw();
+}
+function clampView() {
+  const r = stageRect(), s = V.base * V.z, cw = S.W * s, ch = S.H * s;
+  V.Tx = cw <= r.width + 0.5 ? (r.width - cw) / 2 : Math.min(0, Math.max(r.width - cw, V.Tx));
+  V.Ty = ch <= r.height + 0.5 ? (r.height - ch) / 2 : Math.min(0, Math.max(r.height - ch, V.Ty));
+}
+function layoutView() {
+  const r = stageRect(); if (!r.width || !r.height) return;
+  const old = V.base * V.z, cx = (r.width / 2 - V.Tx) / old, cy = (r.height / 2 - V.Ty) / old;
+  V.base = Math.min(r.width / S.W, r.height / S.H);
+  const s = V.base * V.z; V.Tx = r.width / 2 - cx * s; V.Ty = r.height / 2 - cy * s;
+  clampView(); applyView();
+}
+function zoomAt(f, px, py) {
+  const s = V.base * V.z, z2 = Math.min(8, Math.max(1, V.z * f)), s2 = V.base * z2;
+  V.Tx = px - (px - V.Tx) * s2 / s; V.Ty = py - (py - V.Ty) * s2 / s; V.z = z2;
+  clampView(); applyView();
+}
+function centerOn(x, y) {
+  const r = stageRect(), s = V.base * V.z;
+  V.Tx = r.width / 2 - x * s; V.Ty = r.height / 2 - y * s; clampView(); applyView();
+}
+const zoomCenter = f => { const r = stageRect(); zoomAt(f, r.width / 2, r.height / 2); };
+$('#z-in').onclick = () => zoomCenter(1.6);
+$('#z-out').onclick = () => zoomCenter(1 / 1.6);
+$('#z-fit').onclick = () => { V.z = 1; clampView(); applyView(); };
+stage.addEventListener('wheel', e => {
+  if (!S.nFrames) return; e.preventDefault();
+  const r = stageRect(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top);
+}, {passive: false});
+new ResizeObserver(() => layoutView()).observe(stage);
+function updateTouchAction() {
+  // a vista intera e senza strumento il dito fa scorrere la pagina; altrimenti i gesti sono del sito
+  const lock = S.tool || V.z > 1.01 || document.body.classList.contains('focus');
+  stage.style.touchAction = cv.style.touchAction = lock ? 'none' : 'pan-y';
+}
+$('#b-focus').onclick = () => {
+  const on = document.body.classList.toggle('focus');
+  $('#b-focus').classList.toggle('active', on);
+  $('#b-focus').textContent = on ? '✕ Esci' : '⛶ Schermo intero';
+  requestAnimationFrame(layoutView);
+};
+
+/* ============================== strumenti ============================== */
+const HINTS = {
+  none: 'Scegli uno strumento. Senza strumento attivo puoi trascinare i punti già messi per correggerli.',
+  ref: 'Riferimento: tocca un estremo, trascina guardando la lente, rilascia. Poi l\'altro estremo.',
+  ground: 'Terreno: due punti sulla linea del suolo, il più lontani possibile tra loro.',
+  toe: 'Pedana: tocca il bordo interno della pedana, a terra.',
+  ball: 'Peso: tocca, trascina sul centro del peso guardando la lente, rilascia. Il video avanza da solo. Primo punto = primo fotogramma col peso staccato dalla mano.'
+};
+function setTool(t) {
+  S.tool = t; S.tmp = []; S.ghost = null;
+  document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  $('#toolHint').textContent = HINTS[t || 'none'];
+  updateTouchAction(); draw();
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(S.tool === b.dataset.tool ? null : b.dataset.tool));
+$('#refOk').onclick = () => {
+  const L = parseFloat($('#refLen').value);
+  if (S.refDraft && L > 0) { S.ref = {a: S.refDraft.a, b: S.refDraft.b, L}; S.refDraft = null; $('#refForm').style.display = 'none'; recalc(); }
+};
+$('#b-clearpts').onclick = () => { S.pts = []; recalc(); };
+
+// conferma di un punto (al rilascio del dito o del mouse)
+function commit(p) {
+  if (S.tool === 'ref' || S.tool === 'ground') {
+    if (!S.tmp.length) { if (S.tool === 'ref') { S.ref = null; S.refDraft = null; $('#refForm').style.display = 'none'; } else S.ground = null; }
+    S.tmp.push({x: p.x, y: p.y});
+    if (S.tmp.length === 2) {
+      const [a, b] = S.tmp, tool = S.tool;
+      setTool(null);
+      if (tool === 'ref') { S.refDraft = {a, b}; $('#refForm').style.display = ''; $('#refLen').focus(); }
+      else S.ground = {a, b};
+    }
+    recalc();
+  } else if (S.tool === 'toe') {
+    S.toe = {x: p.x, y: p.y}; setTool(null); recalc();
+  } else if (S.tool === 'ball') {
+    const ex = S.pts.find(q => q.f === S.frame);
+    if (ex) { ex.x = p.x; ex.y = p.y; } else S.pts.push({f: S.frame, x: p.x, y: p.y});
+    recalc();
+    const next = S.frame + (parseInt($('#step').value) || 1);
+    if (next < S.nFrames) { gotoFrame(next); follow(next); }
+  }
+}
+// con lo zoom attivo, la vista segue il peso: centra dove dovrebbe trovarsi nel fotogramma successivo
+function follow(f) {
+  if (V.z <= 1.01 || !S.pts.length) return;
+  const sp = [...S.pts].sort((a, b) => a.f - b.f), cal = buildCal(), R = S.result;
+  let q = null;
+  if (R && cal) {
+    const t = (f - sp[0].f) / S.capFps;
+    q = toPixel(R.X0 + R.vx * t, R.Y0 + R.vy * t - 0.5 * G * t * t, cal, R.flip);
+  } else {
+    const prev = sp.filter(p => p.f < f);
+    if (prev.length >= 2) { const a = prev[prev.length - 2], b = prev[prev.length - 1], k = (f - b.f) / (b.f - a.f); q = {x: b.x + (b.x - a.x) * k, y: b.y + (b.y - a.y) * k}; }
+    else if (prev.length) q = prev[0];
+  }
+  if (q) centerOn(q.x, q.y);
+}
+
+/* ============================== puntatore: tocco, mouse, pizzico ============================== */
+function canvasPoint(e) {
+  const r = cv.getBoundingClientRect();
+  return {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height, scale: cv.width / r.width};
+}
+function handles() {
+  // con uno strumento attivo si spostano solo i suoi punti (al telefono i punti sono vicinissimi);
+  // senza strumento si può spostare tutto
+  const hs = [], rf = S.ref || S.refDraft, free = !S.tool;
+  if (rf && free) hs.push({o: rf, k: 'a'}, {o: rf, k: 'b'});
+  if (S.ground && free) hs.push({o: S.ground, k: 'a'}, {o: S.ground, k: 'b'});
+  if (S.toe && free) hs.push({o: S, k: 'toe'});
+  S.pts.forEach(p => { if (free || (S.tool === 'ball' && p.f === S.frame)) hs.push({o: p, self: true}); });
+  return hs;
+}
+function hit(p, radiusCss) {
+  let best = null, bd = radiusCss * p.scale;
+  handles().forEach(h => {
+    const q = h.self ? h.o : (h.k === 'toe' ? S.toe : h.o[h.k]);
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (d < bd) { bd = d; best = h; }
+  });
+  return best;
+}
+function setHandle(h, p) {
+  if (h.self) { h.o.x = p.x; h.o.y = p.y; }
+  else if (h.k === 'toe') S.toe = {x: p.x, y: p.y};
+  else h.o[h.k] = {x: p.x, y: p.y};
+}
+let rafPending = false;
+function scheduleRecalc() { if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; recalc(); }); } }
+
+const ptrs = new Map(); let pinch = null, pan = null;
+const stagePt = e => { const r = stageRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+cv.addEventListener('pointerdown', e => {
+  if (!S.nFrames) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  ptrs.set(e.pointerId, stagePt(e));
+  if (ptrs.size === 2) {                       // due dita: zoom e spostamento, annulla il resto
+    S.ghost = null; S.drag = null; pan = null; hideLoupe();
+    const [a, b] = [...ptrs.values()];
+    pinch = {d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: V.z, m0: {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, T0: {x: V.Tx, y: V.Ty}};
+    draw(); return;
+  }
+  if (ptrs.size > 2) return;
+  const p = canvasPoint(e), h = hit(p, e.pointerType === 'mouse' ? 16 : 26);
+  if (h) { S.drag = h; showLoupe(e, p); return; }
+  if (S.tool) { S.ghost = {x: p.x, y: p.y}; showLoupe(e, p); draw(); return; }
+  if (V.z > 1.01) pan = {s: stagePt(e), T0: {x: V.Tx, y: V.Ty}};
+});
+cv.addEventListener('pointermove', e => {
+  if (!S.nFrames) return;
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, stagePt(e));
+  if (pinch && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), m = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
+    const s0 = V.base * pinch.z0, cx = (pinch.m0.x - pinch.T0.x) / s0, cy = (pinch.m0.y - pinch.T0.y) / s0;
+    V.z = Math.min(8, Math.max(1, pinch.z0 * d / pinch.d0));
+    const s = V.base * V.z; V.Tx = m.x - cx * s; V.Ty = m.y - cy * s;
+    clampView(); applyView(); return;
+  }
+  if (pan) { const q = stagePt(e); V.Tx = pan.T0.x + q.x - pan.s.x; V.Ty = pan.T0.y + q.y - pan.s.y; clampView(); applyView(); return; }
+  const p = canvasPoint(e);
+  if (S.drag) { setHandle(S.drag, p); showLoupe(e, p); scheduleRecalc(); return; }
+  if (S.ghost) { S.ghost = {x: p.x, y: p.y}; showLoupe(e, p); draw(); return; }
+  if (e.pointerType === 'mouse') { if (S.tool) showLoupe(e, p); else hideLoupe(); }
+});
+function endPointer(e) {
+  ptrs.delete(e.pointerId);
+  if (pinch) { if (!ptrs.size) pinch = null; return; }     // dopo un pizzico non si mette nessun punto
+  pan = null;
+  if (S.ghost) { const g = S.ghost; S.ghost = null; if (e.type === 'pointerup') commit(g); else draw(); }
+  if (S.drag) { S.drag = null; recalc(); }
+  if (e.pointerType !== 'mouse') hideLoupe();
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !S.ghost && !S.drag) hideLoupe(); });
+
+/* lente d'ingrandimento */
+const lp = $('#loupe'), lg = lp.getContext('2d');
+function showLoupe(e, p) {
+  const src = S.hasVideo ? vid : cv;
+  const Z = Math.max(2, 3 / p.scale), R = lp.width / Z / 2;   // circa 3× rispetto a ciò che si vede
+  lg.clearRect(0, 0, lp.width, lp.height);
+  lg.fillStyle = '#000'; lg.fillRect(0, 0, lp.width, lp.height);
+  try { lg.drawImage(src, p.x - R, p.y - R, 2 * R, 2 * R, 0, 0, lp.width, lp.height); } catch (_) {}
+  if (S.hasVideo) { try { lg.drawImage(cv, p.x - R, p.y - R, 2 * R, 2 * R, 0, 0, lp.width, lp.height); } catch (_) {} }
+  lg.strokeStyle = '#ffffffcc'; lg.lineWidth = 1;
+  lg.beginPath(); lg.moveTo(lp.width / 2, 0); lg.lineTo(lp.width / 2, lp.height); lg.moveTo(0, lp.height / 2); lg.lineTo(lp.width, lp.height / 2); lg.stroke();
+  let x = e.clientX + 24, y = e.clientY - 164;
+  if (x + 150 > innerWidth) x = e.clientX - 164;
+  if (y < 4) y = e.clientY + 24;
+  lp.style.left = x + 'px'; lp.style.top = y + 'px'; lp.style.display = 'block';
+}
+function hideLoupe() { lp.style.display = 'none'; }
+
+/* ============================== ricalcolo e pannello ============================== */
+function resetAnalysis() {
+  S.ref = S.refDraft = S.ground = S.toe = null; S.pts = []; S.tmp = []; S.result = null; S.tool = null;
+  $('#refForm').style.display = 'none';
+  setTool(null); V.z = 1; clampView(); applyView();
+  recalc();
+}
+function recalc() {
+  const cal = buildCal();
+  S.result = (cal && S.pts.length >= 4) ? analyze(S.pts, cal, S.capFps, S.toe) : null;
+  render(); draw(); saveAnalysis();
+}
+
+/* salvataggio automatico dell'analisi in corso (il video no: va solo riselezionato) */
+const AKEY = 'getto-peso-v3-analisi';
+let saveTimer = null, pendingRestore = null;
+function saveAnalysis() {
+  if (!S.hasVideo || !(S.ref || S.ground || S.pts.length)) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(AKEY, JSON.stringify({name: S.videoName, dur: vid.duration, W: S.W, H: S.H, fileFps: S.fileFps,
+      capFps: $('#capFps').value, ref: S.ref, ground: S.ground, toe: S.toe, pts: S.pts, frame: S.frame, ts: Date.now()})); } catch (_) {}
+  }, 300);
+}
+function showRestoreBanner() {
+  const b = $('#restoreMsg');
+  if (!pendingRestore) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  $('#restoreTxt').textContent = `C'è un'analisi non finita: video «${pendingRestore.name || 'senza nome'}», ${(pendingRestore.pts || []).length} punti (${new Date(pendingRestore.ts).toLocaleString('it-IT')}). Riseleziona lo stesso video per riprenderla.`;
+}
+try { pendingRestore = JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (_) { pendingRestore = null; }
+$('#restoreDiscard').onclick = () => { pendingRestore = null; try { localStorage.removeItem(AKEY); } catch (_) {} showRestoreBanner(); };
+function setDone(id, ok, txt) { const e = $(id); e.textContent = ok ? (txt || '✓') : ''; }
+
+function render() {
+  const cal = buildCal();
+  setDone('#d1', S.nFrames > 0, '✓ pronto');
+  setDone('#d2', !!cal, '✓ pronto');
+  setDone('#d3', S.pts.length >= 4, `✓ ${S.pts.length} punti`);
+  const R = S.result;
+  setDone('#d4', !!R, '✓');
+  $('#ptlist').innerHTML = [...S.pts].sort((a, b) => a.f - b.f)
+    .map(p => `<span>f${p.f}<button data-f="${p.f}" aria-label="Elimina punto fotogramma ${p.f}">×</button></span>`).join('') ||
+    '<span class="hint" style="border:0;background:none">Nessun punto segnato.</span>';
+  $('#ptlist').querySelectorAll('button').forEach(b => b.onclick = () => { S.pts = S.pts.filter(p => p.f !== +b.dataset.f); recalc(); });
+  $('#resEmpty').style.display = R ? 'none' : '';
+  $('#resBox').style.display = R ? '' : 'none';
+  if (!R) { if (S.nFrames) { $('#resEmpty').textContent = !cal ? 'Servono scala e terreno (passo 2) e almeno 4 punti del peso.' : `Servono almeno 4 punti del peso (ne hai ${S.pts.length}).`; } return; }
+
+  const pm = (v, e, d) => e !== undefined ? ` ± ${fmt(e, d)}` : '';
+  $('#r-v').innerHTML = `${fmt(R.v0, 2)} <span class="u">m/s</span>`;
+  $('#r-ve').textContent = R.seV !== undefined ? `incertezza ± ${fmt(R.seV, 2)} m/s` : 'servono ≥5 punti per l\'incertezza';
+  $('#r-th').innerHTML = `${fmt(deg(R.th), 1)} <span class="u">°</span>`;
+  $('#r-the').textContent = R.seTh !== undefined ? `incertezza ± ${fmt(R.seTh, 1)}°` : '';
+  $('#r-h').innerHTML = `${fmt(R.h, 2)} <span class="u">m</span>`;
+  $('#r-he').textContent = R.seH !== undefined ? `incertezza ± ${fmt(R.seH, 2)} m` : '';
+  if (R.Rofficial !== undefined) {
+    $('#r-Rk').textContent = 'Gittata prevista (dalla pedana)';
+    $('#r-R').innerHTML = `${fmt(R.Rofficial, 2)} <span class="u">m</span>`;
+    $('#r-Re').textContent = `dal rilascio: ${fmt(R.R, 2)} m · rilascio a ${fmt(R.Xrelease, 2)} m dalla pedana`;
+  } else {
+    $('#r-Rk').textContent = 'Gittata prevista (dal rilascio)';
+    $('#r-R').innerHTML = `${fmt(R.R, 2)} <span class="u">m</span>`;
+    $('#r-Re').textContent = R.seR !== undefined ? `incertezza ± ${fmt(R.seR, 2)} m` : '';
+  }
+  const gain = (R.Ropt / R.R - 1) * 100;
+  $('#r-opt').innerHTML = `Con la tua v₀ e la tua h, l'angolo ottimo teorico sarebbe <b>${fmt(deg(R.thOpt), 1)}°</b> (gittata ${fmt(R.Ropt, 2)} m, ${gain >= 0 ? '+' : ''}${fmt(gain, 1)}% rispetto al tuo lancio). Attenzione: è un modello a v₀ costante.`;
+
+  // qualità
+  const notes = []; let level = 'ok';
+  if (R.n < 6) { notes.push(`Pochi punti (${R.n}): meglio almeno 6.`); level = 'warn'; }
+  if (R.rmsCm > 4) { notes.push(`Scarto dei punti dalla parabola alto (${fmt(R.rmsCm, 1)} cm): rivedi i clic.`); level = 'warn'; }
+  else notes.push(`Scarto dei punti dalla parabola: ${fmt(R.rmsCm, 1)} cm.`);
+  if (R.gEst !== undefined) {
+    const dev = Math.abs(R.gEst - G) / G;
+    if (dev > 0.15) { notes.push(`⚠ g stimata dal video = ${fmt(R.gEst, 1)} m/s² (attesa 9,8): controlla scala, fps e perpendicolarità della camera.`); level = 'warn'; }
+    else notes.push(`✓ g stimata dal video = ${fmt(R.gEst, 1)} m/s² (attesa 9,8).`);
+  }
+  const q = $('#r-qual'); q.innerHTML = notes.join('<br>'); q.classList.toggle('warn', level === 'warn');
+
+  const M = R.math;
+  $('#r-math').innerHTML = M ? `
+    Fit y = ax² + bx + c sui punti in metri (x dal punto 0 del terreno):<br>
+    a = <b>${fmt(M.a, 4)}</b> · b = <b>${fmt(M.b, 3)}</b> · c = <b>${fmt(M.c, 3)}</b><br>
+    Tangente nel punto di rilascio: 2a·x₀ + b → θ = <b>${fmt(deg(M.thm), 1)}°</b><br>
+    Da a = −g / (2 v₀² cos²θ) → v₀ = <b>${fmt(M.vm, 2)} m/s</b><br>
+    Il vertice (punto più alto) è a x = −b/(2a) = ${fmt(-M.b / (2 * M.a), 2)} m.<br>
+    <i>Confronto con il metodo fisico: ${fmt(deg(R.th), 1)}° e ${fmt(R.v0, 2)} m/s. Se la differenza è grande, i punti sono pochi o troppo rumorosi.</i>` :
+    'Servono almeno 4 punti.';
+}
+
+/* ============================== demo ============================== */
+function loadDemo() {
+  if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+  vid.removeAttribute('src'); vid.load();
+  S.hasVideo = false; S.demo = true; S.videoName = ''; S.W = 1280; S.H = 720;
+  vid.style.display = 'none'; $('#emptyMsg').style.display = 'none';
+  setStageSize();
+  setSelectFps(60); $('#capFps').value = ''; readFps();
+  S.nFrames = 90;
+  S.ground = {a: {x: 100, y: 640}, b: {x: 1180, y: 640}};
+  S.ref = {a: {x: 60, y: 640}, b: {x: 60, y: 490}, L: 1.0};
+  S.refDraft = null; S.toe = null; S.tool = null; S.tmp = [];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+  S.pts = [];
+  for (let f = DEMO.relFrame; f <= 58; f += 6) {
+    const b = demoBall(f); S.pts.push({f, x: b.x + 2.5 * gauss(), y: b.y + 2.5 * gauss()});
+  }
+  showFpsMsg('Dati di esempio: lancio simulato con v₀ = 7,2 m/s, θ = 36°, h = 1,85 m, rumore dei clic ±2,5 px. Puoi spostare i punti o aggiungerne.');
+  setTool(null);
+  S.frame = DEMO.relFrame + 6; updateTransport(); recalc();
+}
+$('#b-demo').onclick = () => {
+  const b = $('#b-demo');
+  if (S.hasVideo && (S.pts.length || S.ref || S.ground) && !b.dataset.armed) {
+    b.dataset.armed = '1'; b.textContent = 'Tocca ancora: l\'analisi attuale verrà sostituita';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Prova con dati di esempio'; }, 4000); return;
+  }
+  delete b.dataset.armed; b.textContent = 'Prova con dati di esempio'; loadDemo();
+};
+
+/* ============================== registro ============================== */
+const KEY = 'getto-peso-v3-registro';
+let REG = [];
+try { REG = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (_) { REG = []; }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(REG)); } catch (_) {} }
+try { $('#pairName').value = localStorage.getItem(KEY + '-pair') || ''; } catch (_) {}
+
+function showSave(t) { const m = $('#saveMsg'); m.style.display = ''; m.textContent = t; }
+$('#b-save').onclick = () => {
+  const R = S.result; if (!R) return;
+  const pair = $('#pairName').value.trim() || 'Senza nome';
+  try { localStorage.setItem(KEY + '-pair', pair); } catch (_) {}
+  const phase = $('#phase').value;
+  const attempt = REG.filter(r => r.pair === pair && r.phase === phase).length + 1;
+  const meas = parseFloat($('#rMeas').value);
+  REG.push({id: Date.now(), pair, phase, attempt, v0: R.v0, th: deg(R.th), h: R.h,
+            Rpred: R.Rofficial !== undefined ? R.Rofficial : R.R, Rmeas: isFinite(meas) ? meas : null,
+            gEst: R.gEst ?? null, n: R.n});
+  persist(); renderRegistro();
+  $('#rMeas').value = '';
+  showSave(`Salvato: ${pair} · ${phase} · tentativo ${attempt}.`);
+};
+function renderRegistro() {
+  const t = $('#regTable');
+  t.innerHTML = '<tr><th>Coppia</th><th>Fase</th><th>Tent.</th><th>v₀ (m/s)</th><th>θ (°)</th><th>h (m)</th><th>R prev. (m)</th><th>R misur. (m)</th><th>g stim.</th><th></th></tr>' +
+    (REG.map(r => `<tr><td>${esc(r.pair)}</td><td>${r.phase}</td><td>${r.attempt}</td><td>${fmt(r.v0, 2)}</td><td>${fmt(r.th, 1)}</td><td>${fmt(r.h, 2)}</td><td>${fmt(r.Rpred, 2)}</td><td>${r.Rmeas == null ? '—' : fmt(r.Rmeas, 2)}</td><td>${r.gEst == null ? '—' : fmt(r.gEst, 1)}</td><td><button data-id="${r.id}" class="danger" aria-label="Elimina">×</button></td></tr>`).join('') ||
+     '<tr><td colspan="10" style="text-align:left;color:var(--muted)">Ancora nessun lancio salvato.</td></tr>');
+  t.querySelectorAll('button').forEach(b => b.onclick = () => { REG = REG.filter(r => r.id !== +b.dataset.id); persist(); renderRegistro(); });
+
+  const pairs = [...new Set(REG.map(r => r.pair))];
+  const st = $('#statTable');
+  const cell = (a, d) => a.length ? `${fmt(mean(a), d)}${a.length > 1 ? ' ± ' + fmt(sd(a), d) : ''}` : '—';
+  const rows = [];
+  pairs.forEach(p => {
+    const get = ph => REG.filter(r => r.pair === p && r.phase === ph);
+    const B = get('Baseline'), L = get('Rilancio');
+    const delta = (key, d) => B.length && L.length ? fmt(mean(L.map(r => r[key])) - mean(B.map(r => r[key])), d) : '—';
+    const mB = B.filter(r => r.Rmeas != null).map(r => r.Rmeas), mL = L.filter(r => r.Rmeas != null).map(r => r.Rmeas);
+    rows.push(`<tr><td>${esc(p)}</td><td>${B.length}/${L.length}</td>
+      <td>${cell(B.map(r => r.v0), 2)} → ${cell(L.map(r => r.v0), 2)}</td>
+      <td>${cell(B.map(r => r.th), 1)} → ${cell(L.map(r => r.th), 1)}</td>
+      <td>${cell(B.map(r => r.h), 2)} → ${cell(L.map(r => r.h), 2)}</td>
+      <td>${cell(mB, 2)} → ${cell(mL, 2)}</td>
+      <td>${mB.length && mL.length ? fmt(mean(mL) - mean(mB), 2) : '—'}</td></tr>`);
+  });
+  st.innerHTML = '<tr><th>Coppia</th><th>N (base/ril.)</th><th>v₀ (m/s)</th><th>θ (°)</th><th>h (m)</th><th>R misurata (m)</th><th>Δ R (m)</th></tr>' +
+    (rows.join('') || '<tr><td colspan="7" style="text-align:left;color:var(--muted)">Salva almeno un lancio per vedere il confronto.</td></tr>');
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+$('#b-clearall').onclick = () => {
+  if ($('#b-clearall').dataset.armed) { REG = []; persist(); renderRegistro(); $('#b-clearall').textContent = 'Svuota il registro'; delete $('#b-clearall').dataset.armed; }
+  else { $('#b-clearall').dataset.armed = '1'; $('#b-clearall').textContent = 'Clicca ancora per confermare'; setTimeout(() => { $('#b-clearall').textContent = 'Svuota il registro'; delete $('#b-clearall').dataset.armed; }, 4000); }
+};
+$('#b-csv').onclick = () => {
+  const n = (x, d) => x == null || !isFinite(x) ? '' : x.toFixed(d).replace('.', ',');
+  const lines = ['Coppia;Fase;Tentativo;v0 (m/s);Angolo (gradi);Altezza (m);Gittata prevista (m);Gittata misurata (m);g stimata (m/s2);N punti'];
+  REG.forEach(r => lines.push([r.pair.replace(/;/g, ','), r.phase, r.attempt, n(r.v0, 3), n(r.th, 2), n(r.h, 3), n(r.Rpred, 3), n(r.Rmeas, 3), n(r.gEst, 2), r.n].join(';')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lanci-peso.csv'; document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ============================== modello ============================== */
+const sv = $('#s-v'), sth = $('#s-th'), sh = $('#s-h');
+function simState() { return {v: +sv.value, th: rad(+sth.value), h: +sh.value}; }
+function drawSim() {
+  const {v, th, h} = simState();
+  $('#o-v').textContent = fmt(v, 1); $('#o-th').textContent = fmt(deg(th), 1) + '°'; $('#o-h').textContent = fmt(h, 2);
+  const R = rng(v, th, h), to = thOpt(v, h), Ro = rng(v, to, h);
+  const T = (v * Math.sin(th) + Math.sqrt((v * Math.sin(th)) ** 2 + 2 * G * h)) / G;
+  const ymax = h + (v * Math.sin(th)) ** 2 / (2 * G);
+  $('#simText').innerHTML = `Gittata: <b>${fmt(R, 2)} m</b> · tempo di volo ${fmt(T, 2)} s · quota massima ${fmt(ymax, 2)} m<br>Angolo ottimo (a parità di v₀ e h): <b>${fmt(deg(to), 1)}°</b> → ${fmt(Ro, 2)} m (${fmt((Ro / R - 1) * 100, 1)}% in più)`;
+
+  const c = $('#simCv'), g = c.getContext('2d'), W = c.width, H = c.height, m = {l: 44, r: 16, t: 14, b: 30};
+  g.clearRect(0, 0, W, H);
+  const xmax = Math.max(Math.ceil(Math.max(R, Ro) + 0.5), 4), ymx = Math.max(ymax, Ro > 0 ? h + (v * Math.sin(to)) ** 2 / (2 * G) : 0, 2) * 1.15;
+  const sx = (W - m.l - m.r) / xmax, sy = Math.min((H - m.t - m.b) / ymx, sx);
+  const X = x => m.l + x * sx, Y = y => H - m.b - y * sy;
+  axes(g, W, H, m, xmax, ymx, sx, sy, 'm');
+  traj(g, v, th, h, X, Y, '#0f766e', 3, []);
+  traj(g, v, to, h, X, Y, '#9aa5b4', 2, [6, 5]);
+  g.fillStyle = '#0f766e'; g.beginPath(); g.arc(X(R), Y(0), 5, 0, 7); g.fill();
+  g.fillStyle = '#5b6675'; g.font = '12px system-ui'; g.fillText('tratteggio: angolo ottimo', W - 170, 22);
+
+  // R(theta)
+  const a = $('#angCv'), q = a.getContext('2d'), AW = a.width, AH = a.height, mm = {l: 44, r: 16, t: 14, b: 30};
+  q.clearRect(0, 0, AW, AH);
+  let rmax = 0; const data = [];
+  for (let d = 5; d <= 70; d += 0.5) { const r = rng(v, rad(d), h); data.push([d, r]); rmax = Math.max(rmax, r); }
+  const rmin = Math.min(...data.map(p => p[1]));
+  const lo = 0, hi = Math.ceil(rmax * 1.05);   // asse da 0: non esagera le differenze
+  const ax = d => mm.l + (d - 5) / 65 * (AW - mm.l - mm.r), ay = r => AH - mm.b - (r - lo) / (hi - lo) * (AH - mm.t - mm.b);
+  q.strokeStyle = '#d9dee6'; q.fillStyle = '#5b6675'; q.font = '12px system-ui'; q.lineWidth = 1;
+  for (let d = 10; d <= 70; d += 10) { q.beginPath(); q.moveTo(ax(d), mm.t); q.lineTo(ax(d), AH - mm.b); q.stroke(); q.fillText(d + '°', ax(d) - 10, AH - 10); }
+  for (let r = Math.ceil(lo); r <= hi; r++) { q.beginPath(); q.moveTo(mm.l, ay(r)); q.lineTo(AW - mm.r, ay(r)); q.stroke(); q.fillText(r + ' m', 4, ay(r) + 4); }
+  q.strokeStyle = '#0f766e'; q.lineWidth = 3; q.beginPath();
+  data.forEach(([d, r], i) => i ? q.lineTo(ax(d), ay(r)) : q.moveTo(ax(d), ay(r))); q.stroke();
+  q.strokeStyle = '#9aa5b4'; q.setLineDash([5, 4]); q.lineWidth = 2;
+  q.beginPath(); q.moveTo(ax(deg(to)), mm.t); q.lineTo(ax(deg(to)), AH - mm.b); q.stroke(); q.setLineDash([]);
+  q.fillStyle = '#f59e0b'; q.beginPath(); q.arc(ax(deg(th)), ay(R), 6, 0, 7); q.fill();
+  q.fillStyle = '#5b6675'; q.fillText('punto = angolo scelto · tratteggio = ottimo', AW - 270, 22);
+
+  // cosa succede se
+  const rows = [
+    ['Lancio attuale', v, deg(th), h],
+    ['v₀ +10%', v * 1.1, deg(th), h],
+    ['h +0,2 m', v, deg(th), h + 0.2],
+    ['Angolo ottimo', v, deg(to), h],
+    ['Angolo 45°', v, 45, h]
+  ];
+  $('#whatif').innerHTML = '<tr><th>Scenario</th><th>v₀ (m/s)</th><th>θ (°)</th><th>h (m)</th><th>Gittata (m)</th><th>Δ (m)</th><th>Δ (%)</th></tr>' +
+    rows.map(([n, vv, tt, hh]) => { const r = rng(vv, rad(tt), hh); return `<tr><td>${n}</td><td>${fmt(vv, 2)}</td><td>${fmt(tt, 1)}</td><td>${fmt(hh, 2)}</td><td><b>${fmt(r, 2)}</b></td><td>${fmt(r - R, 2)}</td><td>${fmt((r / R - 1) * 100, 1)}</td></tr>`; }).join('');
+}
+function axes(g, W, H, m, xmax, ymx, sx, sy, unit) {
+  g.strokeStyle = '#d9dee6'; g.fillStyle = '#5b6675'; g.font = '12px system-ui'; g.lineWidth = 1;
+  for (let x = 0; x <= xmax; x++) { g.beginPath(); g.moveTo(m.l + x * sx, m.t); g.lineTo(m.l + x * sx, H - m.b); g.stroke(); g.fillText(x + ' ' + (x === xmax ? unit : ''), m.l + x * sx - 6, H - 10); }
+  for (let y = 0; y <= ymx; y++) { g.beginPath(); g.moveTo(m.l, H - m.b - y * sy); g.lineTo(W - m.r, H - m.b - y * sy); g.stroke(); g.fillText(y + '', 24, H - m.b - y * sy + 4); }
+  g.strokeStyle = '#5b6675'; g.lineWidth = 2; g.beginPath(); g.moveTo(m.l, H - m.b); g.lineTo(W - m.r, H - m.b); g.stroke();
+}
+function traj(g, v, th, h, X, Y, color, lw, dash) {
+  g.strokeStyle = color; g.lineWidth = lw; g.setLineDash(dash); g.beginPath();
+  const R = rng(v, th, h), N = 100;
+  for (let i = 0; i <= N; i++) {
+    const x = R * i / N, y = h + x * Math.tan(th) - G * x * x / (2 * v * v * Math.cos(th) ** 2);
+    i ? g.lineTo(X(x), Y(Math.max(y, 0))) : g.moveTo(X(x), Y(y));
+  }
+  g.stroke(); g.setLineDash([]);
+}
+[sv, sth, sh].forEach(s => s.addEventListener('input', drawSim));
+$('#b-fromres').onclick = () => {
+  const R = S.result; if (!R) { $('#simText').textContent = 'Prima analizza un lancio nella scheda 1.'; return; }
+  sv.value = Math.min(12, Math.max(3, R.v0)).toFixed(1); sth.value = Math.min(70, Math.max(5, deg(R.th))).toFixed(1); sh.value = Math.min(2.6, Math.max(0.5, R.h)).toFixed(2);
+  drawSim();
+};
+$('#b-model').onclick = () => { showTab('modello'); $('#b-fromres').click(); };
+
+/* ============================== stampa ============================== */
+$('#b-print').onclick = () => {
+  const R = S.result; if (!R) return;
+  const snap = document.createElement('canvas'); snap.width = S.W; snap.height = S.H;
+  const sg = snap.getContext('2d');
+  if (S.hasVideo) { try { sg.drawImage(vid, 0, 0, S.W, S.H); } catch (_) {} }
+  sg.drawImage(cv, 0, 0);
+  const url = snap.toDataURL('image/jpeg', 0.8);
+  $('#printSheet').innerHTML = `<h1 style="font-size:16pt">Analisi di un lancio del peso</h1>
+    <p>Coppia: <b>${esc($('#pairName').value || '—')}</b> · Fase: <b>${$('#phase').value}</b> · ${new Date().toLocaleDateString('it-IT')}</p>
+    <img src="${url}" alt="Fotogramma con traiettoria">
+    <table style="margin-top:8px"><tr><th>Grandezza</th><th>Valore</th></tr>
+    <tr><td>Velocità di rilascio</td><td>${fmt(R.v0, 2)} m/s${R.seV !== undefined ? ' ± ' + fmt(R.seV, 2) : ''}</td></tr>
+    <tr><td>Angolo di rilascio</td><td>${fmt(deg(R.th), 1)}°${R.seTh !== undefined ? ' ± ' + fmt(R.seTh, 1) : ''}</td></tr>
+    <tr><td>Altezza di rilascio</td><td>${fmt(R.h, 2)} m${R.seH !== undefined ? ' ± ' + fmt(R.seH, 2) : ''}</td></tr>
+    <tr><td>Gittata prevista</td><td>${fmt(R.Rofficial !== undefined ? R.Rofficial : R.R, 2)} m</td></tr>
+    <tr><td>Angolo ottimo teorico</td><td>${fmt(deg(R.thOpt), 1)}°</td></tr>
+    <tr><td>g stimata dal video</td><td>${R.gEst !== undefined ? fmt(R.gEst, 1) + ' m/s²' : '—'}</td></tr>
+    <tr><td>Punti / scarto</td><td>${R.n} / ${fmt(R.rmsCm, 1)} cm</td></tr></table>`;
+  setTimeout(() => window.print(), 50);
+};
+
+/* ============================== schede ============================== */
+function showTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + name));
+  if (name === 'modello') drawSim();
+  if (name === 'registro') renderRegistro();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$('#toGuide').onclick = e => { e.preventDefault(); showTab('guida'); scrollTo(0, 0); };
+
+/* avvio */
+setStageSize(); readFps(); setTool(null); showRestoreBanner(); render(); renderRegistro(); draw();
+window.__app = {S, V, centerOn, analyze, buildCal, toWorld, rng, thOpt, gotoFrame, loadDemo, setTool};   // per i test
+</script>
+</body>
+</html>
