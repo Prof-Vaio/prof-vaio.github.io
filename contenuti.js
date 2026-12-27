@@ -15,6 +15,7 @@ const MATERIALI = [
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
 ];
 const APP = [
+  { arte: "muscoli", titolo: "Atlante dei muscoli", testo: "Settantanove muscoli in 3D: gira il modello, toccane uno e guarda che cosa fa, dove nasce e dove si inserisce.", tipo: "Funziona su telefono e computer. Ogni zona scarica da 2 a 5 MB.", link: "muscoli/" },
   { arte: "movimento", titolo: "Squat, affondo, salto e corsa", testo: "Filma un compagno: l’app misura angoli, ripetizioni e differenze tra destra e sinistra.", tipo: "Serve un telefono o un computer. La prima analisi scarica circa 16 MB.", link: "movimento/" },
   { arte: "tavoletta", titolo: "Tavoletta propriocettiva", testo: "Il telefono fissato sulla tavoletta ne misura l’inclinazione: test di equilibrio e giochi.", tipo: "Servono tavoletta, telefono, uno schermo e internet.", link: "tavoletta/" },
   { arte: "plank", titolo: "Plank Check", testo: "La fotocamera controlla se caviglia, ginocchio, anca e spalla sono in linea.", tipo: "Serve un telefono con fotocamera.", link: "plank/plank-check.html" },
