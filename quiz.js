@@ -1,5 +1,5 @@
 const Q={
-inglese:{titolo:"Esercizi in inglese",classe:3,testo:"Dieci domande dal glossario del circuit training.",crea(){
+inglese:{titolo:"Esercizi in inglese",classe:3,testo:"Dieci domande sui nomi degli esercizi.",crea(){
  const G=[["Squat","Accosciata"],["Jump squat","Squat con salto"],["Lunge","Affondo"],["Wall sit","Sedia al muro"],["Glute bridge","Ponte per i glutei"],["Step-up","Salita sul gradino"],["Calf raise","Sollevamento sulle punte"],["Push-up","Piegamento sulle braccia"],["Tricep dips","Piegamenti alla panca per i tricipiti"],["Side plank","Plank laterale"],["Russian twist","Torsioni del busto da seduti"],["Crunch","Sollevamento del busto"],["Superman","Estensioni da proni"],["Mountain climber","Scalatore"],["Jumping jacks","Saltelli a gambe divaricate"],["High knees","Skip alto"],["Skater jump","Salti laterali da pattinatore"]];
  return mischia(G).slice(0,10).map(([en,it],i)=>{const a=mischia(G.filter(g=>g[0]!==en)).slice(0,3);return i%2?{d:`Come si dice in inglese «${it}»?`,r:en,x:a.map(g=>g[0]),p:`${it} = ${en}.`}:{d:`Che esercizio è «${en}»?`,r:it,x:a.map(g=>g[1]),p:`${en} = ${it.toLowerCase()}.`}})}},
 integratori:{titolo:"Integratori alimentari",classe:3,testo:"Dieci domande dalla dispensa.",crea:()=>mischia([
