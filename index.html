@@ -14,7 +14,7 @@
 <section id="app" class="app"><div class="ampio sez"><h2>App</h2><ul class="schede" id="appl"></ul></div></section>
 <noscript><p class="ampio">Per vedere i materiali attiva JavaScript nel browser.</p></noscript></main>
 <footer><div class="ampio"><p>Matteo Vaio, docente di Scienze motorie. Sito personale, non della scuola.</p></div></footer>
-<script src="arte.js"></script><script src="contenuti.js"></script><script>
+<script>/* carica sempre la versione più recente dell'elenco */for(const f of['arte.js','contenuti.js'])document.write(`<script src="${f}?${Date.now()/6e4|0}"><\/script>`)</script><script>
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 function scheda(v){const li=el('li'),a=el('a','s'),q=el('span','q');a.href=v.link;q.innerHTML=ARTE[v.arte]||ARTE.campo;if(v.classe)q.append(el('span','n','Classe '+v.classe+'ª'));
  a.append(q,el('strong','',v.titolo),el('span','d',v.testo));if(v.tipo)a.append(el('small','',v.tipo));li.append(a);
