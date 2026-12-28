@@ -6,6 +6,7 @@
 const MATERIALI = [
   { classe: 1, arte: "fairplay", titolo: "Inventiamo un gioco di fair play", testo: "Il lavoro di gruppo, la scheda del gioco e come si viene valutati.", tipo: "Consegna e griglia", link: "consegne/fair-play.html" },
   { classe: 2, arte: "tema", titolo: "Il tema argomentativo", testo: "Come costruirlo dopo il film Le dolcissime e che cosa conta nel voto.", tipo: "Indicazioni e griglia", link: "consegne/tema-argomentativo.html" },
+  { classe: 3, arte: "muscolo", titolo: "Il sistema muscolare", testo: "Come sono fatti i muscoli, come si contraggono e quali usi quando ti alleni. Con cinque domande sfida.", tipo: "Presentazione PDF, 28 pagine, 12 MB", link: "file/sistema-muscolare.pdf" },
   { classe: 3, arte: "circuito", titolo: "Circuit training", testo: "Progettate e conducete una lezione. Con glossario degli esercizi in inglese.", tipo: "Consegna e griglia", link: "consegne/circuit-training.html" },
   { classe: 3, arte: "integratori", titolo: "Gli integratori alimentari", testo: "Che cosa promettono, che cosa dicono le prove, come leggere le etichette.", tipo: "Dispensa, anche in PDF", link: "dispense/integratori-alimentari.html" },
   { classe: 3, arte: "quiz", titolo: "Quiz: integratori alimentari", testo: "Dieci domande sulla dispensa, con la correzione subito.", tipo: "Ripasso, senza voto", link: "quiz.html?q=integratori" },
