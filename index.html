@@ -19,7 +19,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.t
 function scheda(v){const li=el('li'),a=el('a','s'),q=el('span','q');a.href=v.link;q.innerHTML=ARTE[v.arte]||ARTE.campo;if(v.classe)q.append(el('span','n','Classe '+v.classe+'ª'));
  a.append(q,el('strong','',v.titolo),el('span','d',v.testo));if(v.tipo)a.append(el('small','',v.tipo));li.append(a);return li}
 const f=document.querySelector('.filtro'),mat=document.getElementById('mat');
-function mostra(n){[...f.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));mat.replaceChildren(...MATERIALI.filter(v=>!n||v.classe===n).map(scheda));try{localStorage.setItem('classe',n)}catch{}}
+function mostra(n){[...f.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));const c=MATERIALI.filter(v=>!n||v.classe===n).map(scheda);mat.replaceChildren(...(c.length?c:[el('li','','Per ora qui non c’è niente.')]));try{localStorage.setItem('classe',n)}catch{}}
 for(let n=0;n<6;n++){const b=el('button','',n?n+'ª':'Tutte');b.type='button';if(n)b.setAttribute('aria-label','Classe '+n+'ª');b.onclick=()=>mostra(n);f.append(b)}
 document.getElementById('appl').append(...APP.map(scheda));
 let k=0;try{k=+localStorage.getItem('classe')||0}catch{}

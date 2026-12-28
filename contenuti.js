@@ -5,7 +5,6 @@
 //   arte:    l'illustrazione (nomi in arte.js). Se non la metti, ne compare una generica.
 const MATERIALI = [
   { classe: 1, arte: "fairplay", titolo: "Inventiamo un gioco di fair play", testo: "A gruppi inventate un gioco e lo fate provare a tutta la classe.", tipo: "Consegna e griglia, anche in PDF", link: "consegne/fair-play.html" },
-  { classe: 2, arte: "tema", titolo: "Il corpo che mostriamo", testo: "Tema argomentativo su gruppo, social e sport, dopo il film Le dolcissime.", tipo: "Traccia e griglia, anche in PDF", link: "consegne/tema-argomentativo.html" },
   { classe: 3, arte: "muscolo", titolo: "Il sistema muscolare", testo: "Come sono fatti i muscoli, come si contraggono e quali usi quando ti alleni. Con cinque domande sfida.", tipo: "Presentazione PDF, 28 pagine, 12 MB", link: "file/sistema-muscolare.pdf" },
   { classe: 3, arte: "circuito", titolo: "Circuit training", testo: "In gruppo progettate e conducete una lezione per tutta la classe.", tipo: "Consegna e griglia, anche in PDF", link: "consegne/circuit-training.html" },
   { classe: 3, arte: "integratori", titolo: "Gli integratori alimentari", testo: "Che cosa promettono, che cosa dicono le prove, come leggere le etichette.", tipo: "Dispensa, anche in PDF", link: "dispense/integratori-alimentari.html" },
