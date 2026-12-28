@@ -43,7 +43,6 @@ h2{font-size:1.6rem;line-height:1.12;font-weight:780;font-stretch:88%;margin:0 0
 .schede a.s:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 .schede .d{display:block;margin-top:.3rem}
 .schede small{display:block;margin-top:.35rem;font-size:.92rem;color:var(--grigio)}
-.aiuto{margin:.6rem 0 0;font-size:.97rem}.aiuto a{font-weight:700;white-space:nowrap}
 .app{background:var(--notte);color:#fff}
 .app .schede{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
 .app small{color:#b9c0e0}.app .schede small{color:#b9c0e0}.app .schede .n{background:var(--notte)}
