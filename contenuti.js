@@ -12,6 +12,7 @@ const MATERIALI = [
   { classe: 3, arte: "inglese", titolo: "Quiz: esercizi in inglese", testo: "I nomi da usare nella scheda del circuit training.", tipo: "Ripasso, senza voto", link: "quiz.html?q=inglese" },
   { classe: 4, arte: "alimentazione", titolo: "Alimentazione", testo: "Principi nutritivi, pasti della giornata, metabolismo basale e fast food.", tipo: "Presentazione Prezi", link: "https://prezi.com/view/quUxeg695d5voN59XLRl/" },
   { classe: 4, arte: "diario", titolo: "Il diario alimentare di una settimana", testo: "La consegna, le schede da compilare e una giornata di esempio.", tipo: "Consegna e schede", link: "consegne/diario-alimentare.html" },
+  { classe: 4, arte: "settimana", titolo: "Una settimana nel piatto", testo: "Un diario alimentare di esempio, giorno per giorno, con grafici e commenti.", tipo: "Presentazione PDF, 10 pagine", link: "file/settimana-di-esempio.pdf" },
   { classe: 4, arte: "ascolto", titolo: "Disturbi del comportamento alimentare", testo: "Che cosa sono, da dove nascono, come si curano.", tipo: "Dispensa, anche in PDF", link: "dispense/disturbi-alimentari.html", aiuto: true },
   { classe: 5, arte: "olimpiadi", titolo: "Le Olimpiadi e la politica", testo: "La presentazione della lezione, da rivedere a casa.", tipo: "Presentazione Prezi", link: "https://prezi.com/view/cqfTIfyVf6UL2LjsKKB7/" },
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
