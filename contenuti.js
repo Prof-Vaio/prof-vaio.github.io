@@ -4,7 +4,7 @@
 //   link:    un indirizzo https://... oppure un file caricato nella cartella "file" (file/nome.pdf)
 //   arte:    l'illustrazione (nomi in arte.js). Se non la metti, ne compare una generica.
 const MATERIALI = [
-  { classe: 1, arte: "fairplay", titolo: "Inventiamo un gioco di fair play", testo: "Il lavoro di gruppo, la scheda del gioco e come si viene valutati.", tipo: "Consegna e griglia", link: "consegne/fair-play.html" },
+  { classe: 1, arte: "fairplay", titolo: "Inventiamo un gioco di fair play", testo: "A gruppi inventate un gioco e lo fate provare a tutta la classe.", tipo: "Consegna e griglia, anche in PDF", link: "consegne/fair-play.html" },
   { classe: 2, arte: "tema", titolo: "Il tema argomentativo", testo: "Come costruirlo dopo il film Le dolcissime e che cosa conta nel voto.", tipo: "Indicazioni e griglia", link: "consegne/tema-argomentativo.html" },
   { classe: 3, arte: "muscolo", titolo: "Il sistema muscolare", testo: "Come sono fatti i muscoli, come si contraggono e quali usi quando ti alleni. Con cinque domande sfida.", tipo: "Presentazione PDF, 28 pagine, 12 MB", link: "file/sistema-muscolare.pdf" },
   { classe: 3, arte: "circuito", titolo: "Circuit training", testo: "In gruppo progettate e conducete una lezione per tutta la classe.", tipo: "Consegna e griglia, anche in PDF", link: "consegne/circuit-training.html" },
