@@ -17,6 +17,7 @@ const MATERIALI = [
   { classe: 4, arte: "settimana", titolo: "Una settimana nel piatto", testo: "Un diario alimentare di esempio, giorno per giorno, con grafici e commenti.", tipo: "Presentazione PDF, 10 pagine", link: "file/settimana-di-esempio.pdf" },
   { classe: 4, arte: "ascolto", titolo: "Disturbi del comportamento alimentare", testo: "Che cosa sono, da dove nascono, come si curano.", tipo: "Dispensa, anche in PDF", link: "dispense/disturbi-alimentari.html" },
   { classe: 5, arte: "olimpiadi", titolo: "Le Olimpiadi e la politica", testo: "La presentazione della lezione, da rivedere a casa.", tipo: "Presentazione Prezi", link: "https://prezi.com/view/cqfTIfyVf6UL2LjsKKB7/" },
+  { classe: 5, arte: "olimpiadi", titolo: "Le Olimpiadi e la politica: la dispensa", testo: "Da de Coubertin alla Guerra Fredda, con Berlino 1936, Città del Messico 1968, Monaco 1972 e Mandela.", tipo: "Dispensa PDF, 25 pagine", link: "file/olimpiadi-e-politica.pdf" },
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
 ];
 const APP = [
