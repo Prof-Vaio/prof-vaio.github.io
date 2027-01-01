@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Missioni di movimento — squadre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2ec; --surface:#ffffff; --surface2:#e3eadf; --ink:#14231a; --muted:#526357;
+  --line:#c9d4c6; --accent:#177245; --accent-ink:#ffffff; --lime:#b8e62e; --amber:#f5b921;
+  --danger:#b3261e; --focus:#0b57d0; --shadow:0 2px 10px rgba(20,35,26,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101812; --surface:#1a241c; --surface2:#243128; --ink:#eef5ee; --muted:#a9bdaa;
+    --line:#35463a; --accent:#3fae6a; --accent-ink:#0c1710; --lime:#b8e62e; --amber:#f5b921;
+    --danger:#ff8a80; --focus:#8ab4f8; --shadow:0 2px 10px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,sans-serif;font-size:18px;line-height:1.45;
+  padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+main{max-width:760px;margin:0 auto;padding:16px 14px 8px}
+h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;line-height:1.08;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+/* Header */
+.hero{background:var(--ink);color:#f2f7f0;border-radius:20px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme: dark){ .hero{background:#0a120c;border:1px solid var(--line)} }
+.hero .kicker{font-family:"Archivo";font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--lime)}
+.hero h1{font-size:clamp(30px,8vw,44px);font-weight:900;text-transform:uppercase;margin:6px 0 8px}
+.hero p{margin:0;color:#cfdccf;max-width:34em}
+.scorebar{margin-top:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px}
+.scorebar .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.scorebar .label{font-weight:700}
+.scorebar .total{font-family:"Archivo";font-weight:900;font-size:30px}
+.scorebar .total small{font-size:17px;color:#cfdccf}
+.track{height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}
+.fill{height:100%;width:0;background:var(--lime);border-radius:99px;transition:width .35s ease}
+.scorebar .hint{font-size:15px;color:#cfdccf;margin-top:8px}
+
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-top:16px;box-shadow:var(--shadow)}
+section.card>h2{font-size:24px;font-weight:800}
+.sub{color:var(--muted);margin:6px 0 0}
+label.field{display:block;font-weight:700;margin-top:16px}
+input[type=text],textarea{width:100%;margin-top:8px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:18px}
+textarea{min-height:76px;resize:vertical}
+input[type=text]{min-height:56px}
+
+.startgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:560px){.startgrid{grid-template-columns:1fr 1fr}}
+.pick{min-height:60px;text-align:left;display:flex;align-items:center;gap:12px;background:var(--bg);border:2px solid var(--line);
+  border-radius:14px;padding:12px 14px;font-weight:700;font-size:17px}
+.pick .dot{flex:0 0 auto;width:16px;height:16px;border-radius:50%}
+.pick[aria-pressed=true]{border-color:var(--accent);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
+.pick .tag{margin-left:auto;font-size:14px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.orderline{margin-top:14px;background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:16px}
+.orderline strong{display:block;margin-bottom:2px}
+
+.safety{border:2px solid var(--amber);background:var(--surface)}
+.safety h2{display:flex;gap:10px;align-items:center}
+.safety ul{margin:10px 0 0;padding-left:22px}
+.safety li{margin:6px 0}
+
+/* Mission */
+.steps{display:flex;gap:8px;margin-top:14px}
+.step{flex:1;min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:6px 2px;
+  font-family:"Archivo";font-weight:800;font-size:15px;line-height:1.15}
+.step small{display:block;font-family:"Barlow";font-weight:600;color:var(--muted);font-size:13px}
+.step[aria-current=true]{border-color:var(--accent);background:var(--surface2);box-shadow:inset 0 0 0 1px var(--accent)}
+.step.done{border-color:var(--accent)}
+.mission-head{display:flex;gap:12px;align-items:flex-start;margin-top:18px}
+.mission-head .dot{flex:0 0 auto;width:22px;height:22px;border-radius:50%;margin-top:6px}
+.mission-head h3{font-size:clamp(26px,7vw,34px);font-weight:900}
+.objective{margin:8px 0 0;color:var(--muted);font-size:19px}
+.levels{display:grid;gap:10px;margin-top:16px}
+@media(min-width:640px){.levels{grid-template-columns:repeat(3,1fr)}}
+.level{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.level h4{margin:0 0 6px;font-family:"Archivo";font-size:17px;text-transform:uppercase;letter-spacing:.05em}
+.level p{margin:0;font-size:16.5px}
+.level.base h4{color:var(--accent)}
+.level.sfida{border-color:var(--amber)}
+.freechoice{margin:12px 0 0;font-weight:600}
+
+.roles{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.roles h3{font-size:20px;font-weight:800}
+.roles .sub{font-size:16px}
+.rolelist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+@media(min-width:560px){.rolelist{grid-template-columns:1fr 1fr}}
+.rolelist li{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:52px}
+.rolelist .who{flex:0 0 auto;font-family:"Archivo";font-weight:800;background:var(--ink);color:var(--lime);
+  border-radius:8px;padding:3px 8px;font-size:14px}
+@media (prefers-color-scheme: dark){.rolelist .who{background:#0a120c;border:1px solid var(--line)}}
+.rolelist .what{font-weight:700}
+.rolelist .what small{display:block;font-weight:500;color:var(--muted);font-size:14.5px;line-height:1.3}
+
+/* Timer */
+.timerbox{margin-top:18px;background:var(--ink);color:#f2f7f0;border-radius:18px;padding:18px 16px;text-align:center}
+@media (prefers-color-scheme: dark){.timerbox{background:#0a120c;border:1px solid var(--line)}}
+.timerbox .tlabel{font-family:"Archivo";font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--lime)}
+.clock{font-family:"Archivo";font-weight:900;font-size:clamp(64px,20vw,96px);line-height:1.05;font-variant-numeric:tabular-nums}
+.clock.urgent{color:var(--amber)}
+.timerbox .track{background:rgba(255,255,255,.18)}
+.timerbox .fill{background:var(--lime)}
+.tmsg{min-height:28px;margin:10px 0 0;font-weight:700;font-size:17px}
+.tbtns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}
+.tbtn{min-height:60px;border-radius:14px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#f2f7f0;
+  font-family:"Archivo";font-weight:800;font-size:17px;padding:10px 6px}
+.tbtn.primary{background:var(--lime);border-color:var(--lime);color:#14231a}
+.tbtn:active{transform:translateY(1px)}
+@keyframes flash{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 6px var(--amber)}}
+.timerbox.finished{animation:flash .7s ease 4}
+
+/* Checklist */
+.checkhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:20px}
+.checkhead h3{font-size:20px;font-weight:800}
+.checkhead .pts{font-family:"Archivo";font-weight:900;font-size:22px;color:var(--accent);white-space:nowrap}
+.checks{display:grid;gap:10px;margin-top:12px}
+.check{min-height:64px;width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:var(--bg);
+  border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-size:17.5px;font-weight:600}
+.check .box{flex:0 0 auto;width:34px;height:34px;border-radius:10px;border:3px solid var(--muted);display:grid;place-items:center;
+  font-size:22px;font-weight:900;color:transparent;background:var(--surface)}
+.check[aria-pressed=true]{border-color:var(--accent);background:var(--surface2)}
+.check[aria-pressed=true] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.check .plus{margin-left:auto;flex:0 0 auto;font-family:"Archivo";font-weight:800;color:var(--muted)}
+.check[aria-pressed=true] .plus{color:var(--accent)}
+
+.navbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bigbtn{min-height:64px;border-radius:16px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);
+  font-family:"Archivo";font-weight:800;font-size:18px;padding:12px}
+.bigbtn.primary{background:var(--accent);color:var(--accent-ink)}
+.bigbtn:disabled{opacity:.38;cursor:not-allowed}
+
+/* Summary */
+#summaryText{width:100%;min-height:230px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:14px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px;line-height:1.5}
+.copyrow{display:grid;gap:10px;margin-top:12px}
+@media(min-width:560px){.copyrow{grid-template-columns:1fr 1fr}}
+.copymsg{min-height:26px;font-weight:700;color:var(--accent);margin:8px 0 0}
+.session-note{color:var(--muted);font-size:15.5px;margin:10px 0 0}
+.resetbtn{width:100%;min-height:60px;margin-top:14px;border-radius:16px;border:2px solid var(--danger);background:transparent;
+  color:var(--danger);font-family:"Archivo";font-weight:800;font-size:17px}
+
+/* Sticky bottom bar */
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20}
+.bottombar .inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bottombar .now{font-weight:700;font-size:15.5px;line-height:1.25;min-width:0}
+.bottombar .now small{display:block;color:var(--muted);font-weight:600}
+.bottombar .score{margin-left:auto;font-family:"Archivo";font-weight:900;font-size:24px;white-space:nowrap}
+.bottombar .score small{font-size:15px;color:var(--muted)}
+.bottombar a.jump{flex:0 0 auto;display:inline-flex;align-items:center;min-height:48px;padding:8px 14px;border-radius:12px;
+  background:var(--accent);color:var(--accent-ink);font-family:"Archivo";font-weight:800;text-decoration:none;font-size:15px}
+
+/* Confirm dialog */
+dialog{border:2px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);max-width:min(92vw,420px);padding:22px}
+dialog::backdrop{background:rgba(10,18,12,.55)}
+dialog h2{font-size:23px;font-weight:800}
+dialog p{color:var(--muted)}
+dialog .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+
+  <header class="hero">
+    <div class="kicker">Un telefono per squadra</div>
+    <h1>Missioni di movimento</h1>
+    <p>I punti premiano le <strong>abitudini</strong> — iniziare, scegliere, variare, aiutare — non la velocità né la prestazione. Nessuna classifica: conta il totale della classe.</p>
+    <div class="scorebar" aria-live="polite">
+      <div class="row"><span class="label">Punti squadra</span><span class="total"><span id="totalPts">0</span><small> / 30</small></span></div>
+      <div class="track" role="progressbar" aria-label="Progresso punti squadra" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="totalTrack">
+        <div class="fill" id="totalFill"></div>
+      </div>
+      <div class="hint">Massimo 6 punti a missione, per 5 missioni.</div>
+    </div>
+  </header>
+
+  <!-- Setup -->
+  <section class="card" id="setup">
+    <h2>1 · La vostra squadra</h2>
+    <label class="field" for="teamName">Nome della squadra</label>
+    <input type="text" id="teamName" placeholder="Es. Squadra Verde" autocomplete="off" maxlength="40">
+    <p class="sub" style="margin-top:18px"><strong style="color:var(--ink)">Missione di partenza</strong> — quella assegnata dal docente. Poi ruotate in ordine, in senso orario.</p>
+    <div class="startgrid" id="startGrid" role="group" aria-label="Scegli la missione di partenza"></div>
+    <div class="orderline"><strong>Il vostro giro:</strong><span id="orderText"></span></div>
+  </section>
+
+  <!-- Safety -->
+  <section class="card safety" aria-label="Sicurezza">
+    <h2>⚠ Sicurezza, sempre</h2>
+    <ul>
+      <li>Spostatevi <strong>camminando</strong>, in senso orario.</li>
+      <li>Il <strong>corridoio centrale</strong> resta libero.</li>
+      <li>Ognuno sceglie la <strong>variante adatta a sé</strong>: basso impatto, con appoggio, senza salto sono sempre validi.</li>
+      <li>Fermarsi per <strong>dolore o malessere non fa perdere punti</strong>.</li>
+    </ul>
+  </section>
+
+  <!-- Mission -->
+  <section class="card" id="missionCard">
+    <h2>2 · Le missioni</h2>
+    <div class="steps" id="steps" role="group" aria-label="Vai a una missione del giro"></div>
+
+    <div class="mission-head">
+      <span class="dot" id="missionDot" aria-hidden="true"></span>
+      <div>
+        <h3 id="missionTitle"></h3>
+        <p class="objective" id="missionObjective"></p>
+      </div>
+    </div>
+
+    <div class="levels" id="levels"></div>
+    <p class="freechoice">Ognuno sceglie il proprio livello e può cambiarlo durante il turno. Non serve dichiararlo agli altri.</p>
+
+    <div class="roles">
+      <h3>Ruoli di questo turno</h3>
+      <p class="sub">A ogni missione i ruoli ruotano di uno. Se siete in 4, chi registra i punti fa anche il motivatore.</p>
+      <ul class="rolelist" id="roleList"></ul>
+    </div>
+
+    <div class="timerbox" id="missionTimerBox">
+      <div class="tlabel">Timer missione</div>
+      <div class="clock" id="missionClock">5:00</div>
+      <div class="track"><div class="fill" id="missionTimerFill"></div></div>
+      <p class="tmsg" id="missionTimerMsg" aria-live="polite">Pronti? Il capitano del tempo avvia quando tutti sono in zona.</p>
+      <div class="tbtns">
+        <button type="button" class="tbtn primary" id="missionStartBtn">▶ Avvia</button>
+        <button type="button" class="tbtn" id="missionPauseBtn">⏸ Pausa</button>
+        <button type="button" class="tbtn" id="missionResetBtn">↺ Azzera</button>
+      </div>
+    </div>
+
+    <div class="checkhead">
+      <h3>Punti abitudine</h3>
+      <span class="pts"><span id="missionPts">0</span> / 6</span>
+    </div>
+    <p class="sub">A fine turno, toccate solo ciò che è successo davvero.</p>
+    <div class="checks" id="checks"></div>
+
+    <div class="navbtns">
+      <button type="button" class="bigbtn" id="prevBtn">← Precedente</button>
+      <button type="button" class="bigbtn primary" id="nextBtn">Successiva →</button>
+    </div>
+  </section>
+
+  <!-- Cooperative -->
+  <section class="card" id="coop">
+    <h2>3 · Missione cooperativa di classe</h2>
+    <p class="sub">Obiettivo comune: <strong style="color:var(--ink)">tutti in movimento per 8 minuti su 10</strong>, con pause brevi e scelte individuali. Ogni 2 minuti, un controllo rapido: chi è fermo da troppo?</p>
+    <div class="timerbox" id="coopTimerBox">
+      <div class="tlabel">Timer cooperativa</div>
+      <div class="clock" id="coopClock">10:00</div>
+      <div class="track"><div class="fill" id="coopTimerFill"></div></div>
+      <p class="tmsg" id="coopTimerMsg" aria-live="polite">Si parte al segnale del docente.</p>
+      <div class="tbtns">
+        <button type="button" class="tbtn primary" id="coopStartBtn">▶ Avvia</button>
+        <button type="button" class="tbtn" id="coopPauseBtn">⏸ Pausa</button>
+        <button type="button" class="tbtn" id="coopResetBtn">↺ Azzera</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exit ticket -->
+  <section class="card" id="exit">
+    <h2>4 · Exit ticket</h2>
+    <p class="sub">Tre risposte brevi, di squadra. Nessun nome di studente.</p>
+    <label class="field" for="exit1">1. Quale movimento vi è sembrato più facile da ripetere fuori da scuola?</label>
+    <textarea id="exit1" maxlength="300" placeholder="Es. La mobilità per anche e spalle"></textarea>
+    <label class="field" for="exit2">2. In quale momento della giornata potreste inserirlo per 5 minuti?</label>
+    <textarea id="exit2" maxlength="300" placeholder="Es. Prima di iniziare i compiti"></textarea>
+    <label class="field" for="exit3">3. Cosa potrebbe impedirvi di farlo e come lo aggirereste?</label>
+    <textarea id="exit3" maxlength="300" placeholder="Es. Ce ne dimentichiamo: lo leghiamo a un'abitudine che abbiamo già"></textarea>
+  </section>
+
+  <!-- Summary -->
+  <section class="card" id="summary">
+    <h2>5 · Riepilogo da consegnare</h2>
+    <p class="sub">Copiatelo e incollatelo dove indica il docente, oppure leggetelo a voce per il totale di classe.</p>
+    <textarea id="summaryText" readonly aria-label="Riepilogo finale"></textarea>
+    <div class="copyrow">
+      <button type="button" class="bigbtn primary" id="copyBtn">📋 Copia riepilogo</button>
+      <button type="button" class="bigbtn" id="refreshBtn">Aggiorna riepilogo</button>
+    </div>
+    <p class="copymsg" id="copyMsg" aria-live="polite"></p>
+    <p class="session-note">Nome squadra, punti ed exit ticket si salvano automaticamente su questo telefono e restano disponibili alla riapertura, finché non ricominciate da zero.</p>
+    <button type="button" class="resetbtn" id="resetAllBtn">Ricomincia da zero</button>
+  </section>
+
+</main>
+
+<div class="bottombar">
+  <div class="inner">
+    <div class="now"><span id="barMission">Missione 1 di 5</span><small id="barTeam">Squadra senza nome</small></div>
+    <div class="score"><span id="barPts">0</span><small> / 30</small></div>
+    <a class="jump" href="#missionCard">Missione</a>
+  </div>
+</div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Ricominciare da zero?</h2>
+  <p>Nome squadra, punti, timer ed exit ticket verranno cancellati da questo telefono. Se vi serve il riepilogo, copiatelo prima.</p>
+  <div class="row">
+    <button type="button" class="bigbtn" id="confirmNo">Annulla</button>
+    <button type="button" class="bigbtn primary" id="confirmYes">Sì, ricomincia</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+/* ---------- Dati delle missioni (dal documento della lezione) ---------- */
+var MISSIONS = [
+  { name:"Mobilità attiva", color:"#2e9e5b",
+    objective:"Sequenza continua per anche, caviglie, colonna e spalle. Ritmo costante, ampiezza scelta da ciascuno.",
+    levels:[
+      ["Base","Movimenti lenti e ampi, con appoggio alla parete se serve: circonduzioni di caviglie e spalle, flessioni laterali del busto."],
+      ["Intermedio","Sequenza fluida senza fermarsi: affondi leggeri con rotazione del busto, mobilità di anche in piedi, onde della colonna."],
+      ["Sfida","Sequenza a terra e in piedi combinata (da quadrupedia a squat profondo assistito), cambiando direzione a ogni ripetizione."]
+    ]},
+  { name:"Forza a corpo libero", color:"#d97706",
+    objective:"Serie brevi di squat, spinta, ponte glutei e trasporto isometrico, con pause attive camminando sul posto.",
+    levels:[
+      ["Base","Squat a una sedia o al muro, spinta contro la parete, ponte glutei a terra. Pause camminando."],
+      ["Intermedio","Squat libero, piegamenti sulle ginocchia o su rialzo, ponte a una gamba alternata, tenuta isometrica in piedi con carico leggero."],
+      ["Sfida","Squat con pausa in basso, piegamenti completi controllati, ponte a una gamba, trasporto isometrico camminando nella zona."]
+    ]},
+  { name:"Coordinazione con palla", color:"#2563eb",
+    objective:"Palleggi e passaggi continui, in coppia o contro la parete. Conta la continuità, non l'errore: se cade, si riparte subito.",
+    levels:[
+      ["Base","Palleggi con due mani da fermi o passaggi brevi in coppia, palla leggera, distanza ravvicinata."],
+      ["Intermedio","Palleggi alternando le mani, passaggi contro la parete con rimbalzo, cambi di ritmo concordati."],
+      ["Sfida","Palleggi camminando nella zona, passaggi con cambio di mano e di direzione, sequenza inventata dalla coppia."]
+    ]},
+  { name:"Equilibrio e controllo", color:"#9333ea",
+    objective:"Appoggi monopodalici, cambi di direzione lenti, lanci e prese in equilibrio. L'appoggio alla parete è sempre consentito.",
+    levels:[
+      ["Base","Equilibrio su un piede con appoggio, camminata lenta su una linea, lanci brevi da fermi con due piedi a terra."],
+      ["Intermedio","Equilibrio monopodalico senza appoggio, cambi di direzione lenti, lanci e prese su un piede."],
+      ["Sfida","Equilibrio a occhi socchiusi o con movimenti della testa, lanci con rotazione, sequenza di appoggi senza toccare terra con l'altro piede."]
+    ]},
+  { name:"Movimento ritmico", color:"#db2777",
+    objective:"Passi laterali, marcia energica o saltelli a basso impatto, a tempo. Ogni minuto la squadra inventa una variazione.",
+    levels:[
+      ["Base","Marcia energica sul posto e passi laterali, senza salto, al ritmo scelto dalla squadra."],
+      ["Intermedio","Passi laterali con cambio di direzione, saltelli a basso impatto, variazione nuova ogni minuto."],
+      ["Sfida","Sequenza ritmica di 4 movimenti creata dalla squadra, con cambi di tempo e di direzione, da ripetere a specchio."]
+    ]}
+];
+
+var CHECKS = [
+  "Tutti iniziano entro 30 secondi",
+  "Tutti scelgono consapevolmente un livello",
+  "Almeno due cambiano variante durante il turno",
+  "Aiuto concreto dato a un compagno",
+  "Movimento per almeno 4 minuti su 5",
+  "Intensità media finale tra 5 e 7 su 10"
+];
+
+var ROLES = [
+  ["Tempo","Avvia e guarda il timer, annuncia l'ultimo minuto"],
+  ["Lettura missione","Legge obiettivo e livelli ad alta voce"],
+  ["Sicurezza","Controlla spazi, corridoio libero e varianti adatte"],
+  ["Punti","Registra i punti abitudine a fine turno"],
+  ["Motivazione","Tiene tutti in movimento, propone le variazioni"]
+];
+
+/* ---------- Stato, salvato localmente sul telefono ---------- */
+var STORAGE_KEY = "missioni-di-movimento-squadre-v1";
+var state = {
+  team:"",
+  start:0,          // indice missione di partenza
+  step:0,           // posizione nel giro 0..4
+  points: MISSIONS.map(function(){ return CHECKS.map(function(){ return false; }); }),
+  exit:["","",""]
+};
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    var s = JSON.parse(raw);
+    if(typeof s.team==="string") state.team=s.team.slice(0,40);
+    if(Number.isInteger(s.start) && s.start>=0 && s.start<5) state.start=s.start;
+    if(Number.isInteger(s.step) && s.step>=0 && s.step<5) state.step=s.step;
+    if(Array.isArray(s.points)) s.points.forEach(function(row,i){
+      if(i<5 && Array.isArray(row)) row.forEach(function(v,j){ if(j<6) state.points[i][j]=!!v; });
+    });
+    if(Array.isArray(s.exit)) s.exit.forEach(function(v,i){
+      if(i<3 && typeof v==="string") state.exit[i]=v.slice(0,300);
+    });
+  }catch(e){}
+}
+loadState();
+
+function order(){ var o=[]; for(var i=0;i<5;i++) o.push((state.start+i)%5); return o; }
+function currentMission(){ return order()[state.step]; }
+function missionPoints(idx){ return state.points[idx].filter(Boolean).length; }
+function totalPoints(){ return state.points.reduce(function(s,p){ return s+p.filter(Boolean).length; },0); }
+function $(id){ return document.getElementById(id); }
+
+/* ---------- Audio + vibrazione per fine tempo ---------- */
+var audioCtx = null;
+function ensureAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch(e){}
+}
+function beep(times){
+  ensureAudio();
+  if(navigator.vibrate) navigator.vibrate([250,120,250,120,450]);
+  if(!audioCtx) return;
+  var t = audioCtx.currentTime;
+  for(var i=0;i<times;i++){
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type="sine"; osc.frequency.value=880;
+    gain.gain.setValueAtTime(0.0001, t+i*0.45);
+    gain.gain.exponentialRampToValueAtTime(0.35, t+i*0.45+0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+i*0.45+0.38);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t+i*0.45); osc.stop(t+i*0.45+0.42);
+  }
+}
+
+/* ---------- Timer generico ---------- */
+function makeTimer(opts){
+  var duration = opts.seconds*1000, remaining = duration, endAt = null, tick = null, running = false;
+  function fmt(ms){
+    var s = Math.max(0, Math.ceil(ms/1000));
+    return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);
+  }
+  function render(){
+    opts.clock.textContent = fmt(remaining);
+    opts.fill.style.width = (100*(1-remaining/duration))+"%";
+    opts.clock.classList.toggle("urgent", remaining<=30000 && remaining>0);
+  }
+  function stopTick(){ if(tick){ clearInterval(tick); tick=null; } running=false; }
+  function finish(){
+    stopTick(); remaining=0; render();
+    opts.box.classList.remove("finished"); void opts.box.offsetWidth; opts.box.classList.add("finished");
+    opts.msg.textContent = opts.doneMsg;
+    opts.startBtn.textContent = "▶ Avvia";
+    beep(3);
+  }
+  function onTick(){
+    remaining = endAt - Date.now();
+    if(opts.onSecond) opts.onSecond(remaining);
+    if(remaining<=0){ finish(); return; }
+    render();
+  }
+  opts.startBtn.addEventListener("click", function(){
+    ensureAudio();
+    if(running) return;
+    if(remaining<=0) remaining = duration;
+    endAt = Date.now()+remaining; running=true;
+    opts.box.classList.remove("finished");
+    opts.msg.textContent = opts.runMsg;
+    opts.startBtn.textContent = "● In corso";
+    tick = setInterval(onTick, 200); onTick();
+  });
+  opts.pauseBtn.addEventListener("click", function(){
+    if(!running) return;
+    remaining = Math.max(0, endAt-Date.now()); stopTick(); render();
+    opts.msg.textContent = "In pausa. Riprendete con Avvia.";
+    opts.startBtn.textContent = "▶ Riprendi";
+  });
+  opts.resetBtn.addEventListener("click", function(){
+    stopTick(); remaining=duration; render();
+    opts.box.classList.remove("finished");
+    opts.msg.textContent = opts.readyMsg;
+    opts.startBtn.textContent = "▶ Avvia";
+    if(opts.onReset) opts.onReset();
+  });
+  render();
+  return { reset:function(){ opts.resetBtn.click(); } };
+}
+
+var coopMarks = {};
+var missionTimer = makeTimer({
+  seconds:300, clock:$("missionClock"), fill:$("missionTimerFill"), box:$("missionTimerBox"),
+  msg:$("missionTimerMsg"), startBtn:$("missionStartBtn"), pauseBtn:$("missionPauseBtn"), resetBtn:$("missionResetBtn"),
+  readyMsg:"Pronti? Il capitano del tempo avvia quando tutti sono in zona.",
+  runMsg:"In movimento! Ognuno al proprio livello.",
+  doneMsg:"⏰ Tempo scaduto: fermi, registrate i punti e ruotate camminando."
+});
+var coopTimer = makeTimer({
+  seconds:600, clock:$("coopClock"), fill:$("coopTimerFill"), box:$("coopTimerBox"),
+  msg:$("coopTimerMsg"), startBtn:$("coopStartBtn"), pauseBtn:$("coopPauseBtn"), resetBtn:$("coopResetBtn"),
+  readyMsg:"Si parte al segnale del docente.",
+  runMsg:"Tutta la classe in movimento: obiettivo 8 minuti su 10.",
+  doneMsg:"⏰ Fine della missione cooperativa: complimenti alla classe!",
+  onSecond:function(remaining){
+    [480,360,240,120].forEach(function(mark){
+      if(remaining<=mark*1000 && remaining>(mark-2)*1000 && !coopMarks[mark]){
+        coopMarks[mark]=true;
+        var elapsed = (600-mark)/60;
+        $("coopTimerMsg").textContent = "Controllo "+elapsed+" minuti: chi è fermo da troppo? Pause brevi, poi si riparte.";
+        beep(1);
+      }
+    });
+  },
+  onReset:function(){ coopMarks={}; }
+});
+
+/* ---------- Rendering ---------- */
+function renderStartGrid(){
+  var grid = $("startGrid"); grid.innerHTML="";
+  MISSIONS.forEach(function(m,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="pick"; b.setAttribute("aria-pressed", i===state.start ? "true":"false");
+    b.innerHTML = '<span class="dot" style="background:'+m.color+'"></span><span>'+m.name+'</span>'+
+      (i===state.start ? '<span class="tag">Partenza</span>' : '');
+    b.addEventListener("click", function(){
+      state.start=i; state.step=0; missionTimer.reset(); renderAll();
+    });
+    grid.appendChild(b);
+  });
+  $("orderText").textContent = order().map(function(i){ return MISSIONS[i].name; }).join(" → ");
+}
+
+function renderSteps(){
+  var box=$("steps"); box.innerHTML="";
+  order().forEach(function(mi,step){
+    var b=document.createElement("button");
+    b.type="button"; b.className="step"+(missionPoints(mi)>0?" done":"");
+    b.setAttribute("aria-current", step===state.step ? "true":"false");
+    b.setAttribute("aria-label","Missione "+(step+1)+": "+MISSIONS[mi].name+", "+missionPoints(mi)+" punti su 6");
+    b.innerHTML = (step+1)+"<small>"+missionPoints(mi)+"/6 pt</small>";
+    b.addEventListener("click", function(){ goTo(step); });
+    box.appendChild(b);
+  });
+}
+
+function renderMission(){
+  var mi=currentMission(), m=MISSIONS[mi];
+  $("missionDot").style.background=m.color;
+  $("missionTitle").textContent = "Missione "+(state.step+1)+" · "+m.name;
+  $("missionObjective").textContent = m.objective;
+  var lv=$("levels"); lv.innerHTML="";
+  m.levels.forEach(function(pair){
+    var d=document.createElement("div");
+    d.className="level "+pair[0].toLowerCase();
+    d.innerHTML="<h4>"+pair[0]+"</h4><p></p>";
+    d.querySelector("p").textContent=pair[1];
+    lv.appendChild(d);
+  });
+  var rl=$("roleList"); rl.innerHTML="";
+  ROLES.forEach(function(role,ri){
+    var member = ((ri - state.step) % 5 + 5) % 5 + 1;
+    var li=document.createElement("li");
+    li.innerHTML='<span class="who">Compagno '+member+'</span><span class="what">'+role[0]+"<small>"+role[1]+"</small></span>";
+    rl.appendChild(li);
+  });
+  var ck=$("checks"); ck.innerHTML="";
+  CHECKS.forEach(function(text,ci){
+    var b=document.createElement("button");
+    b.type="button"; b.className="check";
+    b.setAttribute("aria-pressed", state.points[mi][ci] ? "true":"false");
+    b.innerHTML='<span class="box" aria-hidden="true">✓</span><span></span><span class="plus">+1</span>';
+    b.children[1].textContent=text;
+    b.addEventListener("click", function(){
+      state.points[mi][ci]=!state.points[mi][ci];
+      renderAll();
+    });
+    ck.appendChild(b);
+  });
+  $("missionPts").textContent = missionPoints(mi);
+  $("prevBtn").disabled = state.step===0;
+  $("nextBtn").textContent = state.step===4 ? "Alla cooperativa ↓" : "Successiva →";
+  $("barMission").textContent = "Missione "+(state.step+1)+" di 5 · "+m.name;
+}
+
+function renderTotals(){
+  var t=totalPoints();
+  $("totalPts").textContent=t; $("barPts").textContent=t;
+  $("totalFill").style.width=(t/30*100)+"%";
+  $("totalTrack").setAttribute("aria-valuenow", t);
+  $("barTeam").textContent = state.team ? state.team : "Squadra senza nome";
+}
+
+function buildSummary(){
+  var lines=[];
+  lines.push("MISSIONI DI MOVIMENTO — RIEPILOGO SQUADRA");
+  lines.push("Squadra: "+(state.team || "(senza nome)"));
+  lines.push("Missione di partenza: "+MISSIONS[state.start].name);
+  lines.push("");
+  lines.push("Punti abitudine per missione:");
+  order().forEach(function(mi,step){
+    lines.push((step+1)+". "+MISSIONS[mi].name+": "+missionPoints(mi)+"/6");
+  });
+  lines.push("TOTALE SQUADRA: "+totalPoints()+"/30");
+  lines.push("");
+  lines.push("Exit ticket:");
+  lines.push("1. Movimento più facile da ripetere fuori da scuola: "+(state.exit[0]||"—"));
+  lines.push("2. Momento della giornata per 5 minuti: "+(state.exit[1]||"—"));
+  lines.push("3. Ostacolo e come aggirarlo: "+(state.exit[2]||"—"));
+  return lines.join("\n");
+}
+function renderSummary(){ $("summaryText").value = buildSummary(); }
+
+function renderAll(){
+  renderStartGrid(); renderSteps(); renderMission(); renderTotals(); renderSummary();
+  saveState();
+}
+
+function goTo(step){
+  state.step=Math.max(0,Math.min(4,step));
+  missionTimer.reset();
+  renderAll();
+  $("missionCard").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* ---------- Eventi ---------- */
+$("teamName").addEventListener("input", function(e){
+  state.team=e.target.value.trim(); renderTotals(); renderSummary(); saveState();
+});
+["exit1","exit2","exit3"].forEach(function(id,i){
+  $(id).addEventListener("input", function(e){ state.exit[i]=e.target.value.trim(); renderSummary(); saveState(); });
+});
+$("prevBtn").addEventListener("click", function(){ if(state.step>0) goTo(state.step-1); });
+$("nextBtn").addEventListener("click", function(){
+  if(state.step<4) goTo(state.step+1);
+  else $("coop").scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("refreshBtn").addEventListener("click", function(){
+  renderSummary(); $("copyMsg").textContent="Riepilogo aggiornato.";
+});
+$("copyBtn").addEventListener("click", function(){
+  renderSummary();
+  var text=$("summaryText").value;
+  function done(){ $("copyMsg").textContent="✓ Riepilogo copiato. Incollatelo dove indica il docente."; }
+  function fallback(){
+    var ta=$("summaryText"); ta.focus(); ta.select();
+    try{ if(document.execCommand("copy")){ done(); return; } }catch(e){}
+    $("copyMsg").textContent="Testo selezionato: copiatelo con la pressione lunga.";
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+});
+
+var dialog=$("confirmDialog");
+$("resetAllBtn").addEventListener("click", function(){
+  if(dialog.showModal) dialog.showModal();
+  else if(confirmReset()) doReset();
+});
+function confirmReset(){ return false; }
+$("confirmNo").addEventListener("click", function(){ dialog.close(); });
+$("confirmYes").addEventListener("click", function(){ dialog.close(); doReset(); });
+function doReset(){
+  state.team=""; state.start=0; state.step=0; state.exit=["","",""];
+  state.points=MISSIONS.map(function(){ return CHECKS.map(function(){ return false; }); });
+  $("teamName").value=""; $("exit1").value=""; $("exit2").value=""; $("exit3").value="";
+  missionTimer.reset(); coopTimer.reset();
+  $("copyMsg").textContent="";
+  renderAll();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+$("teamName").value=state.team;
+$("exit1").value=state.exit[0]; $("exit2").value=state.exit[1]; $("exit3").value=state.exit[2];
+renderAll();
+</script>
+</body>
+</html>
