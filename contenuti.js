@@ -22,6 +22,7 @@ const MATERIALI = [
   { classe: 5, arte: "video", titolo: "Sport, diritti e potere", testo: "Il video di gruppo: cinque episodi da raccontare, discutere e giudicare.", tipo: "Consegna e griglia", link: "consegne/sport-diritti-potere.html" },
 ];
 const APP = [
+  { arte: "circuito", titolo: "Missioni di movimento", testo: "Cinque missioni a squadre con timer e punti per le buone abitudini di movimento.", tipo: "Un telefono per squadra, senza voto", link: "missioni-di-movimento.html" },
   { arte: "muscoli", titolo: "Atlante dei muscoli", testo: "Settantanove muscoli in 3D: gira il modello, toccane uno e guarda che cosa fa, dove nasce e dove si inserisce.", tipo: "Funziona su telefono e computer. Ogni zona scarica da 2 a 5 MB.", link: "muscoli/" },
   { arte: "movimento", titolo: "Squat, affondo, salto e corsa", testo: "Filma un compagno: l’app misura angoli, ripetizioni e differenze tra destra e sinistra.", tipo: "Serve un telefono o un computer. La prima analisi scarica circa 16 MB.", link: "movimento/" },
   { arte: "tavoletta", titolo: "Tavoletta propriocettiva", testo: "Il telefono fissato sulla tavoletta ne misura l’inclinazione: test di equilibrio e giochi.", tipo: "Servono tavoletta, telefono, uno schermo e internet.", link: "tavoletta/" },
