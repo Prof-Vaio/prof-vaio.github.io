@@ -79,6 +79,13 @@ th{color:var(--muted);font-weight:600;background:#fafbfc}
 .sim{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px}
 @media (max-width:900px){.sim{grid-template-columns:1fr}}
 .sim canvas{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px}
+.sim>div{min-width:0}
+#simCv{display:block;aspect-ratio:1.75} #angCv{display:block;aspect-ratio:2}
+@media (max-width:600px){#angCv{aspect-ratio:1.35}}
+#simLog{margin-top:8px} #simLog .sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#simLog tr.last td{font-weight:700}
+#b-launch{font-weight:700;padding:8px 24px}
+[hidden]{display:none!important}
 .slider{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:8px 0}
 details{margin:6px 0} summary{cursor:pointer;color:var(--acc);font-weight:600}
 code{background:#eef1f5;padding:1px 5px;border-radius:5px}
@@ -257,17 +264,24 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
     <div class="slider"><label for="s-v">v₀ (m/s)</label><input type="range" id="s-v" min="3" max="12" step="0.1" value="7"><output id="o-v"></output></div>
     <div class="slider"><label for="s-th">θ (°)</label><input type="range" id="s-th" min="5" max="70" step="0.5" value="37"><output id="o-th"></output></div>
     <div class="slider"><label for="s-h">h (m)</label><input type="range" id="s-h" min="0.5" max="2.6" step="0.05" value="1.8"><output id="o-h"></output></div>
+    <div class="row"><button id="b-launch" class="primary">Lancia</button><button id="b-simclear">Azzera</button></div>
+    <div class="msg" id="simText" aria-live="polite">Scegli i valori e premi Lancia.</div>
     <div class="row"><button id="b-fromres">Usa i valori dell'ultimo lancio analizzato</button></div>
-    <div class="msg" id="simText"></div>
-    <div class="hint">Modello ideale: nessuna resistenza dell'aria, accelerazione costante g = 9,81 m/s². Nel lancio reale v₀ <i>dipende</i> da θ: se alzi troppo l'angolo di solito perdi velocità, e il modello non lo sa.</div>
   </div>
   <div>
-    <div class="card"><h2>Traiettoria</h2><canvas id="simCv" width="720" height="360"></canvas></div>
-    <div class="card"><h2>Gittata in funzione dell'angolo (v₀ e h fissi)</h2><canvas id="angCv" width="720" height="300"></canvas></div>
-    <div class="card">
-      <h2>E se cambiassi…?</h2>
-      <table id="whatif"></table>
-      <div class="hint">Confronta quanto ottieni agendo sull'angolo, sull'altezza o sulla velocità. Poi formula la tua ipotesi per il rilancio e verificala.</div>
+    <div class="card"><h2>Traiettoria</h2><canvas id="simCv" role="img" aria-label="Traiettorie degli ultimi cinque lanci simulati"></canvas>
+      <table id="simLog" hidden></table>
+      <div class="hint">Modello ideale: nessuna resistenza dell'aria, accelerazione costante g = 9,81 m/s². Nel lancio reale v₀ <i>dipende</i> da θ: se alzi troppo l'angolo di solito perdi velocità, e il modello non lo sa.</div>
+    </div>
+    <div class="row"><button id="b-analysis" aria-expanded="false" aria-controls="simAnalysis">Mostra l'analisi</button></div>
+    <div id="simAnalysis" hidden>
+      <div class="msg" id="optText"></div>
+      <div class="card"><h2>Gittata in funzione dell'angolo (v₀ e h fissi)</h2><canvas id="angCv" role="img" aria-label="Grafico della gittata al variare dell'angolo"></canvas></div>
+      <div class="card">
+        <h2>E se cambiassi…?</h2>
+        <div style="overflow:auto"><table id="whatif"></table></div>
+        <div class="hint">Confronta quanto ottieni agendo sull'angolo, sull'altezza o sulla velocità. Poi formula la tua ipotesi per il rilancio e verificala.</div>
+      </div>
     </div>
   </div>
  </div>
@@ -1128,46 +1142,116 @@ $('#b-csv').onclick = () => {
 /* ============================== modello ============================== */
 const sv = $('#s-v'), sth = $('#s-th'), sh = $('#s-h');
 function simState() { return {v: +sv.value, th: rad(+sth.value), h: +sh.value}; }
+const SIM = {shots: [], n: 0, fly: null, open: false};
+const SIMCOL = ['#0f766e', '#c2410c', '#6d28d9', '#0369a1', '#be123c'];
+function shotOf({v, th, h}) {
+  const vy = v * Math.sin(th);
+  return {v, th, h, R: rng(v, th, h), T: (vy + Math.sqrt(vy * vy + 2 * G * h)) / G, top: h + vy * vy / (2 * G)};
+}
+function prepCanvas(c) {   // nitido su ogni schermo, testo sempre leggibile
+  const W = c.clientWidth, H = c.clientHeight, d = Math.min(window.devicePixelRatio || 1, 3);
+  if (!W || !H) return null;
+  const w = Math.round(W * d), hh = Math.round(H * d);
+  if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); g.font = '13px system-ui';
+  return {g, W, H};
+}
 function drawSim() {
-  const {v, th, h} = simState();
-  $('#o-v').textContent = fmt(v, 1); $('#o-th').textContent = fmt(deg(th), 1) + '°'; $('#o-h').textContent = fmt(h, 2);
+  const s = simState();
+  $('#o-v').textContent = fmt(s.v, 1); $('#o-th').textContent = fmt(deg(s.th), 1) + '°'; $('#o-h').textContent = fmt(s.h, 2);
+  drawTraj(s);
+  if (SIM.open) drawAnalysis(s);
+}
+function drawTraj(s, t = 0) {
+  const p = prepCanvas($('#simCv')); if (!p) return;
+  const {g, W, H} = p, m = {l: 30, r: 14, t: 12, b: 28};
+  const opt = SIM.open ? shotOf({v: s.v, th: thOpt(s.v, s.h), h: s.h}) : null;
+  const all = SIM.shots.concat(SIM.fly || [], opt || []);
+  // due sole scale: 12 m, oppure 18 m se un lancio non ci sta. Tutte le parabole usano la stessa.
+  const fits = X => all.every(q => q.R <= X - 0.3 && q.top <= X * (H - m.t - m.b) / (W - m.l - m.r) - 0.1);
+  const xmax = fits(12) ? 12 : 18, k = (W - m.l - m.r) / xmax, ymax = (H - m.t - m.b) / k;
+  const X = x => m.l + x * k, Y = y => H - m.b - y * k;
+  const step = W < 520 ? 2 : 1;
+  g.strokeStyle = '#d9dee6'; g.fillStyle = '#5b6675'; g.lineWidth = 1; g.textAlign = 'center';
+  for (let x = 0; x <= xmax; x += step) { g.beginPath(); g.moveTo(X(x), m.t); g.lineTo(X(x), Y(0)); g.stroke(); g.fillText(x === xmax ? x + ' m' : x, X(x) - (x === xmax ? 6 : 0), H - 9); }
+  g.textAlign = 'right';
+  for (let y = 0; y <= ymax; y += step) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(W - m.r, Y(y)); g.stroke(); if (y) g.fillText(y, m.l - 7, Y(y) + 4); }
+  g.strokeStyle = '#5b6675'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(W - m.r, Y(0)); g.stroke();
+  if (opt) { traj(g, opt.v, opt.th, opt.h, X, Y, '#7b8694', 2, [6, 5]); g.fillStyle = '#5b6675'; g.textAlign = 'right'; g.fillText('tratteggio: angolo ottimo', W - m.r - 4, m.t + 13); }
+  SIM.shots.forEach((q, i) => traj(g, q.v, q.th, q.h, X, Y, q.col, i === SIM.shots.length - 1 && !SIM.fly ? 3.5 : 1.75, []));
+  const placed = [];
+  SIM.shots.forEach(q => {   // numero del lancio sul punto di caduta, impilati se vicini
+    const x = X(q.R); let y = Y(0) - 17;
+    g.fillStyle = q.col; g.beginPath(); g.arc(x, Y(0), 4.5, 0, 7); g.fill();
+    while (placed.some(o => Math.abs(o[0] - x) < 20 && Math.abs(o[1] - y) < 20)) y -= 21;
+    placed.push([x, y]);
+    g.fillStyle = q.col; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '700 12px system-ui'; g.fillText(q.n, x, y + 4); g.font = '13px system-ui';
+  });
+  const ball = (x, y) => { g.fillStyle = '#1f2937'; g.beginPath(); g.arc(X(x), Y(y), 6, 0, 7); g.fill(); };
+  if (SIM.fly) {
+    const q = SIM.fly, vx = q.v * Math.cos(q.th), vy = q.v * Math.sin(q.th), y = u => Math.max(0, q.h + vy * u - G * u * u / 2);
+    g.strokeStyle = q.col; g.lineWidth = 3.5; g.beginPath();
+    for (let i = 0; i <= 60; i++) { const u = t * i / 60; i ? g.lineTo(X(vx * u), Y(y(u))) : g.moveTo(X(0), Y(q.h)); }
+    g.stroke(); ball(vx * t, y(t));
+  } else {   // peso pronto, con la freccia della velocità
+    const L = 14 + s.v * 4, x0 = X(0), y0 = Y(s.h), x1 = x0 + L * Math.cos(s.th), y1 = y0 - L * Math.sin(s.th);
+    g.strokeStyle = g.fillStyle = '#1f2937'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.beginPath(); g.moveTo(x1 + 8 * Math.cos(s.th), y1 - 8 * Math.sin(s.th));
+    g.lineTo(x1 + 4.5 * Math.sin(s.th), y1 + 4.5 * Math.cos(s.th)); g.lineTo(x1 - 4.5 * Math.sin(s.th), y1 - 4.5 * Math.cos(s.th)); g.fill();
+    ball(0, s.h);
+  }
+}
+function drawSimLog() {
+  $('#simLog').hidden = !SIM.shots.length;
+  $('#simLog').innerHTML = '<tr><th>Lancio</th><th>v₀ (m/s)</th><th>θ (°)</th><th>h (m)</th><th>Gittata (m)</th></tr>' + SIM.shots.slice().reverse().map((q, i) =>
+    `<tr${i ? '' : ' class="last"'}><td><span class="sw" style="background:${q.col}"></span>${q.n}</td><td>${fmt(q.v, 1)}</td><td>${fmt(deg(q.th), 1)}</td><td>${fmt(q.h, 2)}</td><td>${fmt(q.R, 2)}</td></tr>`).join('');
+}
+function launch() {
+  if (SIM.fly) return;
+  const q = shotOf(simState()); q.n = ++SIM.n; q.col = SIMCOL[(q.n - 1) % 5];
+  if (SIM.shots.length === 5) SIM.shots.shift();
+  drawSimLog();
+  SIM.fly = q; $('#b-launch').disabled = true; $('#simText').textContent = `Lancio ${q.n} in volo…`;
+  const land = () => {
+    if (SIM.fly !== q) return;
+    SIM.fly = null; SIM.shots.push(q); $('#b-launch').disabled = false; drawSimLog();
+    $('#simText').innerHTML = `Lancio ${q.n} · gittata <b>${fmt(q.R, 2)} m</b> · tempo di volo ${fmt(q.T, 2)} s · quota massima ${fmt(q.top, 2)} m`;
+    drawSim();
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return land();
+  const t0 = performance.now();
+  const step = now => { if (SIM.fly !== q) return; const t = Math.max(0, now - t0) / 1000; if (t >= q.T) return land(); drawTraj(simState(), t); requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+$('#b-launch').onclick = launch;
+$('#b-simclear').onclick = () => { SIM.shots = []; SIM.n = 0; SIM.fly = null; $('#b-launch').disabled = false; $('#simText').textContent = 'Scegli i valori e premi Lancia.'; drawSimLog(); drawSim(); };
+$('#b-analysis').onclick = e => { SIM.open = !SIM.open; $('#simAnalysis').hidden = !SIM.open; e.target.setAttribute('aria-expanded', SIM.open); e.target.textContent = SIM.open ? "Nascondi l'analisi" : "Mostra l'analisi"; drawSim(); };
+addEventListener('resize', () => { if ($('#tab-modello').classList.contains('on')) drawSim(); });
+function drawAnalysis({v, th, h}) {   // segue i valori impostati ora
   const R = rng(v, th, h), to = thOpt(v, h), Ro = rng(v, to, h);
-  const T = (v * Math.sin(th) + Math.sqrt((v * Math.sin(th)) ** 2 + 2 * G * h)) / G;
-  const ymax = h + (v * Math.sin(th)) ** 2 / (2 * G);
-  $('#simText').innerHTML = `Gittata: <b>${fmt(R, 2)} m</b> · tempo di volo ${fmt(T, 2)} s · quota massima ${fmt(ymax, 2)} m<br>Angolo ottimo (a parità di v₀ e h): <b>${fmt(deg(to), 1)}°</b> → ${fmt(Ro, 2)} m (${fmt((Ro / R - 1) * 100, 1)}% in più)`;
-
-  const c = $('#simCv'), g = c.getContext('2d'), W = c.width, H = c.height, m = {l: 44, r: 16, t: 14, b: 30};
-  g.clearRect(0, 0, W, H);
-  const xmax = Math.max(Math.ceil(Math.max(R, Ro) + 0.5), 4), ymx = Math.max(ymax, Ro > 0 ? h + (v * Math.sin(to)) ** 2 / (2 * G) : 0, 2) * 1.15;
-  const sx = (W - m.l - m.r) / xmax, sy = Math.min((H - m.t - m.b) / ymx, sx);
-  const X = x => m.l + x * sx, Y = y => H - m.b - y * sy;
-  axes(g, W, H, m, xmax, ymx, sx, sy, 'm');
-  traj(g, v, th, h, X, Y, '#0f766e', 3, []);
-  traj(g, v, to, h, X, Y, '#9aa5b4', 2, [6, 5]);
-  g.fillStyle = '#0f766e'; g.beginPath(); g.arc(X(R), Y(0), 5, 0, 7); g.fill();
-  g.fillStyle = '#5b6675'; g.font = '12px system-ui'; g.fillText('tratteggio: angolo ottimo', W - 170, 22);
-
-  // R(theta)
-  const a = $('#angCv'), q = a.getContext('2d'), AW = a.width, AH = a.height, mm = {l: 44, r: 16, t: 14, b: 30};
-  q.clearRect(0, 0, AW, AH);
-  let rmax = 0; const data = [];
-  for (let d = 5; d <= 70; d += 0.5) { const r = rng(v, rad(d), h); data.push([d, r]); rmax = Math.max(rmax, r); }
-  const rmin = Math.min(...data.map(p => p[1]));
-  const lo = 0, hi = Math.ceil(rmax * 1.05);   // asse da 0: non esagera le differenze
-  const ax = d => mm.l + (d - 5) / 65 * (AW - mm.l - mm.r), ay = r => AH - mm.b - (r - lo) / (hi - lo) * (AH - mm.t - mm.b);
-  q.strokeStyle = '#d9dee6'; q.fillStyle = '#5b6675'; q.font = '12px system-ui'; q.lineWidth = 1;
-  for (let d = 10; d <= 70; d += 10) { q.beginPath(); q.moveTo(ax(d), mm.t); q.lineTo(ax(d), AH - mm.b); q.stroke(); q.fillText(d + '°', ax(d) - 10, AH - 10); }
-  for (let r = Math.ceil(lo); r <= hi; r++) { q.beginPath(); q.moveTo(mm.l, ay(r)); q.lineTo(AW - mm.r, ay(r)); q.stroke(); q.fillText(r + ' m', 4, ay(r) + 4); }
-  q.strokeStyle = '#0f766e'; q.lineWidth = 3; q.beginPath();
-  data.forEach(([d, r], i) => i ? q.lineTo(ax(d), ay(r)) : q.moveTo(ax(d), ay(r))); q.stroke();
-  q.strokeStyle = '#9aa5b4'; q.setLineDash([5, 4]); q.lineWidth = 2;
-  q.beginPath(); q.moveTo(ax(deg(to)), mm.t); q.lineTo(ax(deg(to)), AH - mm.b); q.stroke(); q.setLineDash([]);
-  q.fillStyle = '#f59e0b'; q.beginPath(); q.arc(ax(deg(th)), ay(R), 6, 0, 7); q.fill();
-  q.fillStyle = '#5b6675'; q.fillText('punto = angolo scelto · tratteggio = ottimo', AW - 270, 22);
-
-  // cosa succede se
+  $('#optText').innerHTML = `Con i valori impostati ora: gittata <b>${fmt(R, 2)} m</b><br>Angolo ottimo (a parità di v₀ e h): <b>${fmt(deg(to), 1)}°</b> → ${fmt(Ro, 2)} m (${fmt((Ro / R - 1) * 100, 1)}% in più)`;
+  const p = prepCanvas($('#angCv'));
+  if (p) {
+    const {g: q, W: AW, H: AH} = p, mm = {l: 42, r: 16, t: 30, b: 28};
+    let rmax = 0; const data = [];
+    for (let d = 5; d <= 70; d += 0.5) { const r = rng(v, rad(d), h); data.push([d, r]); rmax = Math.max(rmax, r); }
+    const hi = Math.ceil(rmax * 1.05);   // asse da 0: non esagera le differenze
+    const ax = d => mm.l + (d - 5) / 65 * (AW - mm.l - mm.r), ay = r => AH - mm.b - r / hi * (AH - mm.t - mm.b);
+    q.strokeStyle = '#d9dee6'; q.fillStyle = '#5b6675'; q.lineWidth = 1; q.textAlign = 'center';
+    for (let d = 10; d <= 70; d += 10) { q.beginPath(); q.moveTo(ax(d), mm.t); q.lineTo(ax(d), AH - mm.b); q.stroke(); q.fillText(d + '°', ax(d), AH - 9); }
+    q.textAlign = 'right';
+    const st = hi > 9 ? 2 : 1;
+    for (let r = 0; r <= hi; r += st) { q.beginPath(); q.moveTo(mm.l, ay(r)); q.lineTo(AW - mm.r, ay(r)); q.stroke(); q.fillText(r + ' m', mm.l - 6, ay(r) + 4); }
+    q.strokeStyle = '#0f766e'; q.lineWidth = 3; q.beginPath();
+    data.forEach(([d, r], i) => i ? q.lineTo(ax(d), ay(r)) : q.moveTo(ax(d), ay(r))); q.stroke();
+    q.strokeStyle = '#7b8694'; q.setLineDash([5, 4]); q.lineWidth = 2;
+    q.beginPath(); q.moveTo(ax(deg(to)), mm.t); q.lineTo(ax(deg(to)), AH - mm.b); q.stroke(); q.setLineDash([]);
+    q.fillStyle = '#f59e0b'; q.beginPath(); q.arc(ax(deg(th)), ay(R), 7, 0, 7); q.fill();
+    q.fillStyle = '#5b6675'; q.textAlign = 'right'; q.fillText('punto: angolo scelto · tratteggio: ottimo', AW - mm.r, 18);
+  }
   const rows = [
-    ['Lancio attuale', v, deg(th), h],
+    ['Valori scelti', v, deg(th), h],
     ['v₀ +10%', v * 1.1, deg(th), h],
     ['h +0,2 m', v, deg(th), h + 0.2],
     ['Angolo ottimo', v, deg(to), h],
@@ -1175,12 +1259,6 @@ function drawSim() {
   ];
   $('#whatif').innerHTML = '<tr><th>Scenario</th><th>v₀ (m/s)</th><th>θ (°)</th><th>h (m)</th><th>Gittata (m)</th><th>Δ (m)</th><th>Δ (%)</th></tr>' +
     rows.map(([n, vv, tt, hh]) => { const r = rng(vv, rad(tt), hh); return `<tr><td>${n}</td><td>${fmt(vv, 2)}</td><td>${fmt(tt, 1)}</td><td>${fmt(hh, 2)}</td><td><b>${fmt(r, 2)}</b></td><td>${fmt(r - R, 2)}</td><td>${fmt((r / R - 1) * 100, 1)}</td></tr>`; }).join('');
-}
-function axes(g, W, H, m, xmax, ymx, sx, sy, unit) {
-  g.strokeStyle = '#d9dee6'; g.fillStyle = '#5b6675'; g.font = '12px system-ui'; g.lineWidth = 1;
-  for (let x = 0; x <= xmax; x++) { g.beginPath(); g.moveTo(m.l + x * sx, m.t); g.lineTo(m.l + x * sx, H - m.b); g.stroke(); g.fillText(x + ' ' + (x === xmax ? unit : ''), m.l + x * sx - 6, H - 10); }
-  for (let y = 0; y <= ymx; y++) { g.beginPath(); g.moveTo(m.l, H - m.b - y * sy); g.lineTo(W - m.r, H - m.b - y * sy); g.stroke(); g.fillText(y + '', 24, H - m.b - y * sy + 4); }
-  g.strokeStyle = '#5b6675'; g.lineWidth = 2; g.beginPath(); g.moveTo(m.l, H - m.b); g.lineTo(W - m.r, H - m.b); g.stroke();
 }
 function traj(g, v, th, h, X, Y, color, lw, dash) {
   g.strokeStyle = color; g.lineWidth = lw; g.setLineDash(dash); g.beginPath();
@@ -1196,6 +1274,7 @@ $('#b-fromres').onclick = () => {
   const R = S.result; if (!R) { $('#simText').textContent = 'Prima analizza un lancio nella scheda 1.'; return; }
   sv.value = Math.min(12, Math.max(3, R.v0)).toFixed(1); sth.value = Math.min(70, Math.max(5, deg(R.th))).toFixed(1); sh.value = Math.min(2.6, Math.max(0.5, R.h)).toFixed(2);
   drawSim();
+  $('#simText').textContent = 'Valori del lancio analizzato inseriti: premi Lancia.';
 };
 $('#b-model').onclick = () => { showTab('modello'); $('#b-fromres').click(); };
 
