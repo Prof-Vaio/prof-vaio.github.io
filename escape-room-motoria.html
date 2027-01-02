@@ -1,151 +1,83 @@
-<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Escape Room Motoria — Codice Forza</title>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escape Room Motoria — Protocollo Forza</title>
 <style>
-:root{--bg:#0f172a;--card:#fff;--ink:#172033;--muted:#64748b;--accent:#0f766e;--accent2:#f59e0b;--soft:#ecfdf5;--line:#e2e8f0;--bad:#b91c1c}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(160deg,#0f172a,#134e4a);color:var(--ink);min-height:100vh}
-main{max-width:760px;margin:0 auto;padding:18px 14px 42px}.hero{color:#fff;padding:22px 4px 16px}.hero h1{margin:0;font-size:clamp(2rem,8vw,3.4rem);line-height:1}.hero p{color:#dbeafe;line-height:1.5}
-.card{background:var(--card);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 45px rgba(0,0,0,.25)}h2{margin:.1rem 0 .7rem}h3{margin:1rem 0 .45rem}p,li{line-height:1.55}.muted{color:var(--muted)}.pill{display:inline-block;background:var(--soft);color:#065f46;border-radius:999px;padding:5px 10px;font-weight:700;font-size:.9rem}
-label{display:block;font-weight:700;margin:14px 0 6px}input,select,textarea{width:100%;font:inherit;padding:13px;border:1.5px solid #cbd5e1;border-radius:13px;background:#fff}button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px 18px;background:var(--accent);color:#fff;cursor:pointer;width:100%;margin-top:14px}button.secondary{background:#e2e8f0;color:var(--ink)}button.warn{background:var(--accent2);color:#451a03}button:disabled{opacity:.45;cursor:not-allowed}
-.progress{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress div{height:100%;background:linear-gradient(90deg,var(--accent),#22c55e);width:0;transition:width .3s}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.timer{font-size:2.5rem;font-weight:900;text-align:center;margin:8px}.levels{display:grid;gap:10px}.level{border:1.5px solid var(--line);border-radius:15px;padding:13px}.level b{color:var(--accent)}
-.check{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}.check input{width:auto;margin-top:4px;transform:scale(1.25)}.code{letter-spacing:.35em;text-align:center;font-size:1.5rem;font-weight:900;text-transform:uppercase}.msg{min-height:1.5em;font-weight:700}.error{color:var(--bad)}.ok{color:#047857}.hidden{display:none!important}.big{font-size:1.15rem}.summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px}.small{font-size:.92rem}
-@media(min-width:620px){.levels{grid-template-columns:repeat(3,1fr)}}
-</style>
-</head>
-<body>
-<main>
-<section class="hero">
-<span class="pill">Classe 3ª superiore</span>
-<h1>Escape Room Motoria</h1>
-<p><strong>Codice Forza.</strong> Cinque stazioni, un telefono per squadra, circa 70 minuti. Non vince chi è più forte: contano partecipazione, scelte consapevoli, aiuto reciproco e capacità di correggersi. Nessun punto diventa un voto.</p>
-</section>
+:root{--bg:#111827;--card:#fff;--ink:#172033;--muted:#64748b;--accent:#7c3aed;--accent2:#f59e0b;--soft:#f5f3ff;--line:#e2e8f0;--bad:#b91c1c;--ok:#047857}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#4c1d95,#111827 55%);color:var(--ink);min-height:100vh}main{max-width:780px;margin:auto;padding:18px 14px 44px}.hero{color:#fff;padding:24px 4px 16px}.hero h1{font-size:clamp(2.1rem,8vw,3.6rem);line-height:1;margin:.4rem 0}.hero p{color:#e0e7ff;line-height:1.55}.card{background:#fff;border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 18px 45px #0006}h2{margin:.2rem 0 .7rem}h3{margin:1.1rem 0 .45rem}p,li{line-height:1.55}.muted{color:var(--muted)}.pill{display:inline-block;background:var(--soft);color:#5b21b6;border-radius:999px;padding:5px 10px;font-weight:800;font-size:.9rem}label{display:block;font-weight:800;margin:14px 0 6px}input,select,textarea{width:100%;font:inherit;padding:13px;border:1.5px solid #cbd5e1;border-radius:13px}button{font:inherit;font-weight:850;border:0;border-radius:14px;padding:14px 16px;background:var(--accent);color:#fff;width:100%;margin-top:12px;cursor:pointer}button.secondary{background:#e2e8f0;color:var(--ink)}button.warn{background:var(--accent2);color:#451a03}.row{display:flex;gap:10px;justify-content:space-between;align-items:center}.progress{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden}.progress div{height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#06b6d4);transition:.3s}.timer{text-align:center;font-size:2.6rem;font-weight:950}.grid{display:grid;gap:10px}.box{border:1.5px solid var(--line);border-radius:15px;padding:13px}.box b{color:var(--accent)}.clue{background:#111827;color:#fff;border-radius:16px;padding:18px;text-align:center}.clue strong{font-size:1.15rem}.check{display:flex;gap:10px;border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}.check input{width:auto;transform:scale(1.25)}.code{text-align:center;font-size:1.45rem;font-weight:950;letter-spacing:.18em;text-transform:uppercase}.msg{min-height:1.5em;font-weight:800}.error{color:var(--bad)}.ok{color:var(--ok)}.hidden{display:none!important}.fragment{font-size:2rem;font-weight:950;letter-spacing:.25em;text-align:center;background:#fef3c7;border:2px dashed #f59e0b;border-radius:16px;padding:16px}.summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px}@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><main>
+<section class="hero"><span class="pill">3ª superiore · versione avanzata</span><h1>Protocollo Forza</h1><p>Non basta completare le stazioni: dovete <strong>ricomporre indizi separati</strong>, eseguire sequenze sotto vincoli e ricavare i codici. Ogni squadra custodisce un frammento dell’ultima porta: nessuna esce da sola.</p><p>Gli indizi costano punti. I punti premiano collaborazione e scelte, non diventano voti.</p></section>
 
-<section id="setup" class="card">
-<h2>Prepara la squadra</h2>
-<p class="muted">Scegliete un nome di fantasia. Non inserite nomi o dati personali.</p>
-<label for="team">Nome squadra</label>
-<input id="team" maxlength="30" placeholder="Es. Squadra Alfa">
-<label for="start">Stazione di partenza assegnata dal docente</label>
-<select id="start">
-<option value="0">A — Attivazione</option><option value="1">B — Gambe forti</option><option value="2">C — Spinta e core</option><option value="3">D — Coordinazione</option><option value="4">E — Equilibrio e recupero</option>
-</select>
-<button id="begin">Entra nel laboratorio</button>
-<p class="small muted">Ruoli da ruotare a ogni stazione: tempo, lettura, sicurezza, codice, motivazione.</p>
-</section>
+<section id="setup" class="card"><h2>Accesso squadra</h2><p class="muted">Usate un nome di fantasia, senza dati personali.</p>
+<label>Nome squadra</label><input id="team" maxlength="30" placeholder="Es. I Decifratori">
+<label>Numero squadra assegnato dal docente</label><select id="teamNo"><option value="1">Squadra 1</option><option value="2">Squadra 2</option><option value="3">Squadra 3</option><option value="4">Squadra 4</option><option value="5">Squadra 5</option></select>
+<label>Stazione di partenza</label><select id="start"><option value="0">A — Rotta termica</option><option value="1">B — Sequenza muscolare</option><option value="2">C — Circuito silenzioso</option><option value="3">D — Verità in equilibrio</option><option value="4">E — Dossier recupero</option></select>
+<button id="begin">Avvia il protocollo</button></section>
 
 <section id="game" class="card hidden">
-<div class="row"><span id="step" class="pill"></span><strong id="points"></strong></div>
-<div class="progress" aria-label="Progresso"><div id="bar"></div></div>
-<h2 id="title"></h2>
-<p id="story" class="big"></p>
-<p><strong>Obiettivo:</strong> <span id="goal"></span></p>
-<div class="timer" id="timer">09:00</div>
-<div class="row"><button id="timerBtn" class="secondary">Avvia timer</button><button id="timerReset" class="secondary">Azzera</button></div>
-<h3>Scegliete il livello</h3>
-<div class="levels" id="levels"></div>
-<h3>Regole della stazione</h3>
-<ul id="rules"></ul>
-<h3>Punti abitudine</h3>
-<div id="habits"></div>
-<label for="code">Codice trovato sulla carta della stazione</label>
-<input id="code" class="code" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="••••">
-<p id="msg" class="msg"></p>
-<button id="unlock">Sblocca la prossima stazione</button>
-<button id="hint" class="warn">Chiedi un indizio</button>
-<p id="hintText" class="muted"></p>
+<div class="row"><span id="step" class="pill"></span><strong id="points"></strong></div><div class="progress"><div id="bar"></div></div>
+<h2 id="title"></h2><p id="story"></p><p><strong>Missione:</strong> <span id="goal"></span></p>
+<div class="timer" id="timer">09:00</div><div class="row"><button id="timerBtn" class="secondary">Avvia timer</button><button id="timerReset" class="secondary">Azzera</button></div>
+<h3>Vincoli motori</h3><ul id="constraints"></ul>
+<h3>Indizi privati</h3><p class="muted">Passatevi il telefono. Ogni componente rivela un indizio, lo memorizza e lo nasconde prima di passare il telefono. Non fotografateli: dovete comunicarli e ricomporli.</p>
+<div id="clueBox" class="clue"><strong id="clueTitle">Indizio 1 di 4</strong><p id="clueText">Premete “Rivela” solo quando il telefono è in mano alla persona giusta.</p></div>
+<button id="clueBtn" class="warn">Rivela indizio</button>
+<h3>Decifrazione</h3><p id="question"></p>
+<label>Codice ricavato</label><input id="code" class="code" autocomplete="off" placeholder="CODICE">
+<h3>Punti abitudine</h3><div id="habits"></div>
+<p id="msg" class="msg"></p><button id="unlock">Verifica e sblocca</button>
+<button id="hintBtn" class="secondary">Chiedi indizio extra (−1 punto)</button><p id="hintText" class="muted"></p>
 </section>
 
-<section id="final" class="card hidden">
-<span class="pill">Ultima porta</span>
-<h2>La forza che resta</h2>
-<p>Avete aperto le cinque stazioni. Ora tutta la classe deve restare in movimento per <strong>8 minuti su 10</strong>, scegliendo attività sostenibili e aiutando chi rallenta. Il docente darà il segnale di inizio e fine.</p>
-<h3>Prima di uscire, decidete insieme</h3>
-<label>Una scelta sana per diventare più forti senza scorciatoie</label>
-<textarea id="choice" rows="3" placeholder="Es. progressione graduale, tecnica, sonno, alimentazione adeguata..."></textarea>
-<label>Un’abitudine di movimento da provare questa settimana</label>
-<textarea id="habit" rows="3" placeholder="Scrivete un’azione concreta e realistica"></textarea>
-<button id="finish">Apri l’ultima porta</button>
-<p id="finalMsg" class="msg"></p>
-</section>
+<section id="fragmentCard" class="card hidden"><span class="pill">Frammento ottenuto</span><h2>Conservatelo: servirà a tutta la classe</h2><div id="fragment" class="fragment"></div><p id="fragmentNote"></p><button id="continueBtn">Prosegui</button></section>
 
-<section id="done" class="card hidden">
-<h2>Uscita aperta</h2>
-<p id="doneText"></p>
-<div id="summary" class="summary"></div>
-<button id="copy">Copia il riepilogo</button>
-<button id="reset" class="secondary">Ricomincia da capo</button>
-</section>
+<section id="final" class="card hidden"><span class="pill">Ultima porta</span><h2>La parola che apre il laboratorio</h2>
+<p>Ogni squadra possiede un frammento diverso. Riunitevi, ordinate i frammenti secondo il numero della squadra e ricomponete la parola finale.</p>
+<p>Prima di inserirla, tutta la classe deve restare in movimento per <strong>8 minuti su 10</strong>. Potete cambiare attività e livello: l’obiettivo è non lasciare indietro nessuno.</p>
+<label>Parola finale della classe</label><input id="finalCode" class="code" autocomplete="off" placeholder="PAROLA">
+<label>Una regola sana che la parola rappresenta per voi</label><textarea id="rule" rows="3"></textarea>
+<p id="finalMsg" class="msg"></p><button id="finish">Apri l’ultima porta</button></section>
 
-<section class="card">
-<h2>Sicurezza</h2>
-<p>Fermatevi in caso di dolore, capogiro o malessere: non perdete punti. Cambiare livello è una scelta intelligente, non una sconfitta. Lasciate spazio agli altri e controllate l’area prima di muovervi.</p>
-</section>
+<section id="done" class="card hidden"><h2>Laboratorio aperto</h2><p id="doneText"></p><div id="summary" class="summary"></div><button id="copy">Copia riepilogo</button><button id="reset" class="secondary">Ricomincia</button></section>
+
+<section class="card"><h2>Sicurezza e inclusione</h2><p>Dolore, capogiro o malessere: fermatevi senza perdere punti. Ogni esercizio ha una variante con appoggio, ampiezza ridotta o ruolo attivo alternativo. Cambiare livello è strategia, non resa.</p></section>
 </main>
 <script>
 const missions=[
-{letter:'A',title:'Attivazione — La chiave termica',story:'Il laboratorio si apre solo a chi sa preparare il corpo senza partire a freddo.',goal:'Muovervi per 6 minuti aumentando gradualmente l’intensità e includendo mobilità di caviglie, anche, spalle e colonna.',levels:['Camminata vivace e mobilità guidata','Corsa leggera, skip basso e cambi di direzione controllati','Corsa, skip, spostamenti laterali e brevi accelerazioni con recupero'],rules:['Tutti iniziano entro 30 secondi','Intensità finale percepita tra 5 e 7 su 10','Almeno due cambi di esercizio o direzione','Nessun contatto e traiettorie prevedibili'],code:'7314',hint:'Cercate la carta A vicino ai coni: il codice è sul retro, dopo il simbolo della fiamma.'},
-{letter:'B',title:'Gambe forti — Il motore',story:'Il motore richiede forza, ma soprattutto tecnica e progressione.',goal:'Completare 3 giri di squat, affondi alternati o step controllati e calf raise, con pause brevi.',levels:['Squat su sedia o box, affondi con appoggio, calf raise a due piedi','Squat a corpo libero, affondi alternati, calf raise lenti','Squat con pausa, affondi camminati controllati, calf raise a una gamba con appoggio'],rules:['Ogni componente sceglie il proprio livello','Un compagno controlla ginocchia e tronco','Fermarsi 1-2 ripetizioni prima di perdere la tecnica','Potete ridurre il livello in qualsiasi momento'],code:'4826',hint:'La carta B è vicino ai materassini: cercate il simbolo dell’ingranaggio.'},
-{letter:'C',title:'Spinta e core — La struttura',story:'Una struttura forte non crolla: distribuisce il carico e mantiene l’allineamento.',goal:'Alternare per 6 minuti una spinta e un esercizio per il core, con lavoro a coppie e feedback reciproco.',levels:['Push-up al muro o su rialzo, dead bug lento','Push-up sulle ginocchia o completi, plank con appoggio','Push-up completi controllati, plank con sollevamento alternato di un braccio'],rules:['Tecnica prima della quantità','Ogni coppia si dà un feedback concreto','Respirare senza trattenere il fiato','Interrompere se compare dolore a spalla, polso o schiena'],code:'9153',hint:'La carta C si trova sotto il cono con il simbolo del ponte.'},
-{letter:'D',title:'Coordinazione — Il circuito',story:'Il circuito si chiude solo se la palla passa da tutti e la squadra comunica.',goal:'Creare una sequenza di passaggi in cui ogni componente tocca la palla almeno due volte, poi ripeterla senza farla cadere.',levels:['Passaggi da fermi con palla leggera','Passaggi in movimento lento e cambio di direzione','Sequenza con due palloni o passaggi a una mano alternati'],rules:['Tutti devono essere coinvolti','Datevi un segnale verbale prima di cambiare sequenza','Se la palla cade, ricominciate senza colpevolizzare nessuno','Provate almeno una variante'],code:'2648',hint:'La carta D è vicino alle palle: cercate il simbolo del circuito.'},
-{letter:'E',title:'Equilibrio e recupero — La combinazione',story:'La forza utile dura nel tempo: equilibrio, recupero e scelte pulite fanno parte dell’allenamento.',goal:'Completare un percorso di equilibrio e, durante le pause, scegliere tre affermazioni corrette su progressione, recupero e doping.',levels:['Equilibrio con appoggio e camminata su linea','Equilibrio a una gamba con movimenti delle braccia','Equilibrio con passaggio di palla e cambi di direzione controllati'],rules:['Sguardo avanti e movimenti lenti','Aiutate chi perde l’equilibrio senza prenderlo in giro','Discutete le affermazioni prima di decidere','La scorciatoia farmacologica non è una strategia sportiva'],code:'5379',hint:'La carta E è vicino alla zona di recupero: cercate il simbolo della bilancia.'}
+{letter:'A',title:'Rotta termica',story:'Quattro coni numerati da 1 a 4 proteggono la prima chiave. La rotta corretta non è quella più breve: è quella che prepara il corpo in progressione.',goal:'Scoprite l’ordine dei coni, percorretelo due volte eseguendo al cono giusto il movimento assegnato e inserite la rotta come codice di quattro cifre.',constraints:['Primo giro: camminata vivace e mobilità','Secondo giro: corsa leggera o spostamenti laterali controllati','A ogni cono: 20 secondi di mobilità o attivazione','Nessuno resta fermo mentre gli altri decidono'],clues:['Il cono della mobilità delle anche viene prima di quello delle spalle.','La rotta inizia dal cono 3 e termina al cono 2.','Il cono 4 viene subito dopo il cono 1.','Al cono 1 fate mobilità delle anche; al cono 4, mobilità delle spalle.'],question:'Inserite la sequenza dei quattro coni, senza spazi.',code:'3142',hints:['Mettete in fila i vincoli: inizio e fine sono già noti.','L’ordine centrale è 1 prima di 4; quindi la rotta è 3-1-4-2.']},
+{letter:'B',title:'Sequenza muscolare',story:'Il laboratorio ha mescolato quattro esercizi. Dovete ricostruire una sequenza sensata e dimostrare di saperla eseguire con tecnica.',goal:'Ordinate squat, affondi, calf raise e push-up secondo gli indizi. Eseguite due giri controllati, poi inserite le iniziali degli esercizi nell’ordine corretto.',constraints:['Scegliete varianti adatte a ciascuno: appoggio, ginocchia o versione completa','Un compagno controlla tecnica e allineamento','Fermatevi 1-2 ripetizioni prima di perdere la forma','Nessun carico esterno: la sfida è controllo e precisione'],clues:['L’esercizio per i polpacci chiude la sequenza.','Gli affondi vengono immediatamente prima dei calf raise.','Lo squat apre la sequenza.','I push-up stanno tra squat e affondi.'],question:'Inserite le quattro iniziali: S = squat, A = affondi, C = calf raise, P = push-up.',code:'SPAC',hints:['La sequenza inizia con S e finisce con C.','Ordine completo: squat, push-up, affondi, calf raise.']},
+{letter:'C',title:'Circuito silenzioso',story:'Il circuito si attiva solo se la squadra comunica senza affidarsi alla voce. La palla deve seguire una logica precisa.',goal:'Create una sequenza di passaggi in cui tutti toccano la palla almeno due volte. Nei primi due minuti non potete parlare: usate gesti e sguardo. Poi ricavate il codice dai colori.',constraints:['Primi 2 minuti: divieto di parlare','Ogni componente deve ricevere almeno due volte','Almeno un passaggio con la mano non dominante o a una mano','Se la palla cade, ricominciate la sequenza senza penalità'],clues:['Il primo colore è rosso.','Il blu viene subito dopo il verde.','Il giallo è l’ultimo colore.','Il verde viene prima del blu, ma dopo il rosso.'],question:'Inserite le iniziali dei colori nell’ordine: R, V, B, G.',code:'RVBG',hints:['Rosso apre e giallo chiude.','Ordine completo: rosso, verde, blu, giallo.']},
+{letter:'D',title:'Verità in equilibrio',story:'Cinque affermazioni custodiscono la chiave, ma due sono false. Dovete scoprirle mentre mantenete equilibrio e controllo.',goal:'Eseguite un percorso di equilibrio. A ogni pausa discutete un’affermazione. Inserite i numeri delle due affermazioni false, in ordine crescente.',constraints:['Percorso su linea, con appoggio se serve','Ogni componente prova almeno una variante','Durante la discussione restate in equilibrio o in camminata lenta','Argomentate: non votate a caso'],clues:['1. La progressione graduale riduce il rischio di sovraccarico.','2. Il recupero è parte dell’allenamento.','3. Allenarsi sempre al massimo è il modo migliore per progredire.','4. Sonno e alimentazione adeguata sostengono la prestazione.','5. Se un prodotto è in vendita, è certamente sicuro.'],question:'Inserite i numeri delle due affermazioni false, senza spazi. Attenzione: in questa stazione gli indizi sono cinque.',code:'35',hints:['Cercate le affermazioni assolute o troppo sicure.','False: allenarsi sempre al massimo e fidarsi di ogni prodotto in vendita.'],extraClue:true},
+{letter:'E',title:'Dossier recupero',story:'Un atleta vuole migliorare in fretta e sta valutando scorciatoie. Dovete costruire il piano pulito e sostenibile.',goal:'Ordinate quattro scelte dalla più urgente alla meno urgente per un atleta stanco, poi eseguite 4 minuti di mobilità e respirazione controllata.',constraints:['Muovetevi lentamente e con ampiezza confortevole','Ogni componente propone una motivazione','Distinguete salute, prestazione e scorciatoie','Nessuna scelta farmacologica può entrare nel piano'],clues:['Il sonno viene prima dell’aumento del carico.','La tecnica viene prima dell’intensità.','L’alimentazione adeguata viene dopo il sonno ma prima dell’aumento del carico.','La prima scelta è dormire e recuperare; l’ultima è aumentare il carico.'],question:'Inserite le iniziali nell’ordine: S = sonno, A = alimentazione, T = tecnica, C = carico.',code:'SATC',hints:['Sonno primo, carico ultimo.','Ordine completo: sonno, alimentazione, tecnica, carico.']}
 ];
-const habitLabels=['Abbiamo iniziato tutti insieme','Ognuno ha scelto consapevolmente il livello','Ci siamo aiutati o dati un feedback concreto','Abbiamo adattato l’attività quando serviva'];
-let state=JSON.parse(localStorage.getItem('escapeRoomMotoria')||'null')||{team:'',order:[],index:0,points:0,started:false,finished:false,choice:'',habit:''};
-let seconds=540,timerId=null;
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('escapeRoomMotoria',JSON.stringify(state))}
-function current(){return missions[state.order[state.index]]}
+const fragments={1:'PR',2:'OG',3:'RE',4:'SS',5:'IONE'}; // PROGRESSIONE ordered by team number
+const habitLabels=['Abbiamo coinvolto tutti','Abbiamo comunicato gli indizi senza escludere nessuno','Abbiamo scelto/adattato i livelli con consapevolezza','Ci siamo corretti senza colpevolizzare chi sbagliava'];
+let state=JSON.parse(localStorage.getItem('escapeRoomMotoriaV2')||'null')||{started:false,index:0,points:0,hintsUsed:0,finished:false,team:'',teamNo:1,order:[],rule:'',showFragment:false};
+let clueIndex=0,clueVisible=false,hintIndex=0,seconds=540,timerId=null;
+const $=id=>document.getElementById(id);const save=()=>localStorage.setItem('escapeRoomMotoriaV2',JSON.stringify(state));const current=()=>missions[state.order[state.index]];
 function render(){
  $('setup').classList.toggle('hidden',state.started);
- $('game').classList.toggle('hidden',!state.started||state.index>=5||state.finished);
- $('final').classList.toggle('hidden',!state.started||state.index<5||state.finished);
+ $('game').classList.toggle('hidden',!state.started||state.index>=5||state.finished||state.showFragment);
+ $('fragmentCard').classList.toggle('hidden',!state.showFragment);
+ $('final').classList.toggle('hidden',!state.started||state.index<5||state.finished||state.showFragment);
  $('done').classList.toggle('hidden',!state.finished);
- if(state.started&&state.index<5){
-  const m=current();
-  $('step').textContent=`Stazione ${state.index+1} di 5 · ${m.letter}`;
-  $('points').textContent=`${state.points} punti abitudine`;
-  $('bar').style.width=(state.index/5*100)+'%';
-  $('title').textContent=m.title;$('story').textContent=m.story;$('goal').textContent=m.goal;
-  $('levels').innerHTML=m.levels.map((x,i)=>`<div class="level"><b>${['Base','Intermedio','Sfida'][i]}</b><p>${x}</p></div>`).join('');
-  $('rules').innerHTML=m.rules.map(x=>`<li>${x}</li>`).join('');
-  $('habits').innerHTML=habitLabels.map((x,i)=>`<label class="check"><input type="checkbox" class="habitCheck" value="${i}"><span>${x}</span></label>`).join('');
-  $('code').value='';$('msg').textContent='';$('hintText').textContent='';seconds=540;updateTimer();stopTimer();
+ if(state.started&&state.index<5&&!state.showFragment){const m=current();clueIndex=0;clueVisible=false;hintIndex=0;seconds=540;stopTimer();updateTimer();
+  $('step').textContent=`Stazione ${state.index+1} di 5 · ${m.letter}`;$('points').textContent=`${state.points} punti abitudine`;$('bar').style.width=(state.index/5*100)+'%';
+  $('title').textContent=m.title;$('story').textContent=m.story;$('goal').textContent=m.goal;$('constraints').innerHTML=m.constraints.map(x=>`<li>${x}</li>`).join('');
+  $('question').textContent=m.question;$('habits').innerHTML=habitLabels.map(x=>`<label class="check"><input type="checkbox" class="habitCheck"><span>${x}</span></label>`).join('');
+  $('code').value='';$('msg').textContent='';$('hintText').textContent='';updateClue();
  }
- if(state.finished){
-  $('doneText').textContent=`${state.team}, avete completato l’escape room con ${state.points} punti abitudine su 20. I punti raccontano come avete lavorato insieme: non sono un voto.`;
-  $('summary').textContent=`Squadra: ${state.team}\nPunti abitudine: ${state.points}/20\nScelta sana: ${state.choice}\nAbitudine della settimana: ${state.habit}`;
- }
+ if(state.showFragment){$('fragment').textContent=fragments[state.teamNo];$('fragmentNote').textContent=`Siete la squadra ${state.teamNo}: il vostro frammento occupa la posizione ${state.teamNo} nella parola finale. Non basta da solo: dovrete collaborare con le altre squadre.`}
+ if(state.finished){$('doneText').textContent=`${state.team}, avete aperto il laboratorio con ${state.points} punti abitudine. Avete usato ${state.hintsUsed} indizi extra. I punti raccontano collaborazione e scelte: non sono un voto.`;$('summary').textContent=`Squadra: ${state.team} (n. ${state.teamNo})\nPunti abitudine: ${state.points}\nIndizi extra usati: ${state.hintsUsed}\nRegola finale: ${state.rule}`}
 }
+function updateClue(){const m=current();$('clueTitle').textContent=`Indizio ${Math.min(clueIndex+1,m.clues.length)} di ${m.clues.length}`;$('clueText').textContent=clueVisible?m.clues[clueIndex]:'Premete “Rivela” solo quando il telefono è in mano alla persona giusta.';$('clueBtn').textContent=clueVisible?'Nascondi e passa il telefono':(clueIndex>=m.clues.length?'Tutti gli indizi sono stati rivelati':'Rivela indizio');$('clueBtn').disabled=clueIndex>=m.clues.length&&!clueVisible}
+$('clueBtn').onclick=()=>{if(clueVisible){clueVisible=false;clueIndex++}else clueVisible=true;updateClue()};
 function updateTimer(){$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function stopTimer(){if(timerId)clearInterval(timerId);timerId=null;$('timerBtn').textContent='Avvia timer'}
-$('begin').onclick=()=>{
- const team=$('team').value.trim();if(!team){alert('Scegliete un nome squadra.');return}
- const start=Number($('start').value);state={team,order:[0,1,2,3,4].map(i=>(start+i)%5),index:0,points:0,started:true,finished:false,choice:'',habit:''};save();render();window.scrollTo({top:0,behavior:'smooth'});
-};
-$('timerBtn').onclick=()=>{
- if(timerId){stopTimer();return}
- $('timerBtn').textContent='Pausa';
- timerId=setInterval(()=>{if(seconds>0){seconds--;updateTimer()}else{stopTimer();if(navigator.vibrate)navigator.vibrate([200,100,200]);$('msg').textContent='Tempo della stazione terminato: completate la checklist e inserite il codice.';$('msg').className='msg ok'}},1000);
-};
+$('timerBtn').onclick=()=>{if(timerId){stopTimer();return}$('timerBtn').textContent='Pausa';timerId=setInterval(()=>{if(seconds>0){seconds--;updateTimer()}else{stopTimer();if(navigator.vibrate)navigator.vibrate([200,100,200]);$('msg').textContent='Tempo scaduto: decidete rapidamente o chiedete un indizio extra.';$('msg').className='msg error'}},1000)};
 $('timerReset').onclick=()=>{stopTimer();seconds=540;updateTimer()};
-$('hint').onclick=()=>{$('hintText').textContent=current().hint};
-$('unlock').onclick=()=>{
- const m=current();
- if($('code').value.trim()!==m.code){$('msg').textContent='Codice non corretto. Controllate la carta della stazione e riprovate: sbagliare fa parte del gioco.';$('msg').className='msg error';return}
- const earned=document.querySelectorAll('.habitCheck:checked').length;
- state.points+=earned;state.index++;save();render();window.scrollTo({top:0,behavior:'smooth'});
-};
-$('finish').onclick=()=>{
- const choice=$('choice').value.trim(),habit=$('habit').value.trim();
- if(choice.length<8||habit.length<8){$('finalMsg').textContent='Scrivete entrambe le risposte in modo concreto prima di aprire l’ultima porta.';$('finalMsg').className='msg error';return}
- state.choice=choice;state.habit=habit;state.finished=true;save();render();window.scrollTo({top:0,behavior:'smooth'});
-};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('summary').textContent);$('copy').textContent='Riepilogo copiato'}catch(e){alert('Copia non riuscita: selezionate il testo manualmente.')}};
-$('reset').onclick=()=>{if(confirm('Volete cancellare i progressi su questo telefono e ricominciare?')){localStorage.removeItem('escapeRoomMotoria');state={team:'',order:[],index:0,points:0,started:false,finished:false,choice:'',habit:''};render();window.scrollTo({top:0,behavior:'smooth'})}};
+$('begin').onclick=()=>{const team=$('team').value.trim();if(!team){alert('Scegliete un nome squadra.');return}const start=Number($('start').value);state={started:true,index:0,points:0,hintsUsed:0,finished:false,team,teamNo:Number($('teamNo').value),order:[0,1,2,3,4].map(i=>(start+i)%5),rule:'',showFragment:false};save();render();scrollTo({top:0,behavior:'smooth'})};
+$('hintBtn').onclick=()=>{const m=current();if(hintIndex>=m.hints.length){$('hintText').textContent='Non ci sono altri indizi extra per questa stazione.';return}state.points=Math.max(0,state.points-1);state.hintsUsed++;$('hintText').textContent=m.hints[hintIndex++];$('points').textContent=`${state.points} punti abitudine`;save()};
+$('unlock').onclick=()=>{const m=current();const val=$('code').value.trim().toUpperCase().replace(/\s+/g,'');if(val!==m.code){$('msg').textContent='Codice non corretto. Ricontrollate i vincoli: almeno uno è stato interpretato al contrario.';$('msg').className='msg error';return}state.points+=document.querySelectorAll('.habitCheck:checked').length;state.index++;if(state.index===5)state.showFragment=true;save();render();scrollTo({top:0,behavior:'smooth'})};
+$('continueBtn').onclick=()=>{state.showFragment=false;save();render();scrollTo({top:0,behavior:'smooth'})};
+$('finish').onclick=()=>{const code=$('finalCode').value.trim().toUpperCase().replace(/\s+/g,'');const rule=$('rule').value.trim();if(code!=='PROGRESSIONE'&&code!=='PROGRESSIONE!'){$('finalMsg').textContent='Parola non corretta. Ordinate i frammenti secondo il numero delle squadre.';$('finalMsg').className='msg error';return}if(rule.length<12){$('finalMsg').textContent='Scrivete una regola concreta prima di uscire.';$('finalMsg').className='msg error';return}state.rule=rule;state.finished=true;save();render();scrollTo({top:0,behavior:'smooth'})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('summary').textContent);$('copy').textContent='Riepilogo copiato'}catch(e){alert('Copia non riuscita.')}};
+$('reset').onclick=()=>{if(confirm('Cancellare i progressi su questo telefono?')){localStorage.removeItem('escapeRoomMotoriaV2');state={started:false,index:0,points:0,hintsUsed:0,finished:false,team:'',teamNo:1,order:[],rule:'',showFragment:false};render()}};
 render();
-</script>
-</body>
-</html>
+</script></body></html>
