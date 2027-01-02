@@ -47,6 +47,19 @@ label{font-size:.9rem;color:var(--muted)}
 .zoomctl button{min-height:42px;min-width:42px;padding:2px;background:#ffffffe6;font-weight:700;font-size:1.15rem}
 .zoomctl .zl{font-size:.75rem;color:#fff;background:#0009;border-radius:6px;padding:1px 5px}
 .zoomctl .zl:empty{display:none}
+.seg{display:flex;gap:4px;background:#e8ecf1;border-radius:10px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;line-height:1.25}
+.seg button[aria-pressed=true]{background:#fff;font-weight:700;box-shadow:0 1px 3px #0003}
+#tab-analisi.quick .onlyfull,#tab-analisi.full .onlyquick{display:none!important}
+#tab-analisi.quick #toolHint{color:var(--ink);font-size:1rem}
+.qlist{list-style:none;margin:0;padding:0}
+.qlist button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 2px}
+.qlist .q{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #9aa5b4;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+.qlist .ok .q{background:var(--acc);border-color:var(--acc);color:#fff}
+#qlist .ok{color:var(--ink)}
+#tab-analisi.quick .zoomctl{flex-direction:row-reverse}
+@media (max-width:600px){#tab-analisi.quick .zoomctl{top:5px;right:5px}#tab-analisi.quick .zoomctl button{min-width:38px;min-height:38px;font-size:1rem}}
+.qlist .now{font-weight:700}.qlist .now .q{border-color:#f59e0b;background:#fff7e0;color:var(--ink)}
 .toolbar{position:sticky;bottom:0;background:var(--card);padding:8px 0 4px;z-index:5;border-top:1px solid var(--line);margin-top:8px}
 .toolbar .tb{margin:0}
 .toolbar .tb button{padding:8px 10px}
@@ -123,10 +136,14 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
 
 <main>
 <!-- ================= ANALISI ================= -->
-<section class="tab on" id="tab-analisi">
+<section class="tab on quick" id="tab-analisi">
  <div class="grid">
   <div>
     <div class="card" id="viewerCard">
+     <div class="seg" role="group" aria-label="Metodo di analisi">
+      <button id="m-quick" aria-pressed="true">Rapido · 7 tocchi</button>
+      <button id="m-full" aria-pressed="false">Completo · asta</button>
+     </div>
      <div id="focusWrap">
       <div id="stage">
         <div id="view">
@@ -145,10 +162,11 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
         <div class="row tb">
           <button id="b-m1" title="Fotogramma precedente (←)">◀ −1</button>
           <button id="b-p1" title="Fotogramma successivo (→)">+1 ▶</button>
-          <button class="tool" data-tool="ref">Riferimento</button>
-          <button class="tool" data-tool="ground">Terreno</button>
-          <button class="tool" data-tool="toe">Pedana</button>
-          <button class="tool primary" data-tool="ball">● Peso</button>
+          <button class="tool onlyfull" data-tool="ref">Riferimento</button>
+          <button class="tool onlyfull" data-tool="ground">Terreno</button>
+          <button class="tool onlyfull" data-tool="toe">Pedana</button>
+          <button class="tool primary onlyfull" data-tool="ball">● Peso</button>
+          <button class="onlyquick" id="q-undo">↶ Annulla tocco</button>
           <button id="b-focus" title="Schermo intero">⛶ Schermo intero</button>
         </div>
         <div class="row" id="refForm" style="display:none">
@@ -156,7 +174,7 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
           <input type="number" id="refLen" step="0.01" min="0.05" value="1" style="width:100px" inputmode="decimal">
           <button class="primary" id="refOk">Conferma</button>
         </div>
-        <div class="hint" id="toolHint"></div>
+        <div class="hint" id="toolHint" aria-live="polite"></div>
       </div>
       <div class="transport">
         <button id="b-m10" title="10 fotogrammi indietro">⏮ −10</button>
@@ -196,7 +214,14 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
       <div class="msg" id="fpsMsg" style="display:none"></div>
     </div>
 
-    <div class="card" id="c2">
+    <div class="card onlyquick" id="cq">
+      <h2><span class="n">2</span> I 7 tocchi <span class="done" id="dq"></span></h2>
+      <ol class="qlist" id="qlist"></ol>
+      <div class="hint">Tocca una voce per rifarla. A fine lavoro puoi anche trascinare i punti sull'immagine.</div>
+      <div class="row"><button class="danger" id="q-reset">Ricomincia</button></div>
+    </div>
+
+    <div class="card onlyfull" id="c2">
       <h2><span class="n">2</span> Scala e terreno <span class="done" id="d2"></span></h2>
       <div class="row">
         <button class="tool" data-tool="ref">Riferimento (2 punti)</button>
@@ -206,7 +231,7 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
       <div class="hint">Riferimento: un'asta o due coni a distanza nota, <b>sullo stesso piano del lancio</b>. Terreno: due punti sulla linea del suolo, lontani tra loro (corregge anche l'inclinazione della camera).</div>
     </div>
 
-    <div class="card" id="c3">
+    <div class="card onlyfull" id="c3">
       <h2><span class="n">3</span> Traiettoria del peso <span class="done" id="d3"></span></h2>
       <div class="row">
         <button class="tool primary" data-tool="ball">● Segna il peso</button>
@@ -220,7 +245,7 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
     </div>
 
     <div class="card" id="resultsCard">
-      <h2><span class="n">4</span> Risultati <span class="done" id="d4"></span></h2>
+      <h2><span class="n" id="nres">3</span> Risultati <span class="done" id="d4"></span></h2>
       <div id="resEmpty" class="hint">Servono scala, terreno e almeno 4 punti del peso.</div>
       <div id="resBox" style="display:none">
         <div class="results">
@@ -244,6 +269,8 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
           <label for="rMeas">Gittata misurata col metro (m, facoltativa)</label>
           <input type="number" id="rMeas" step="0.01" min="0" style="width:100px">
         </div>
+        <div class="hint onlyquick">Misurala dal punto a terra sotto la mano al rilascio fino a dove è caduto il peso, seguendo la direzione del lancio anche se è storto.</div>
+        <div class="msg onlyquick" id="r-meas" style="display:none"></div>
         <div class="row">
           <button class="primary" id="b-save">Salva nel registro</button>
           <button id="b-model">Apri nel modello →</button>
@@ -308,7 +335,18 @@ code{background:#eef1f5;padding:1px 5px;border-radius:5px}
 <!-- ================= GUIDA ================= -->
 <section class="tab" id="tab-guida">
   <div class="card guide">
-    <h2>Come disporsi per la ripresa</h2>
+    <h2>Metodo rapido: come filmare</h2>
+    <ol>
+      <li><b>Telefono fermo</b> su treppiede o appoggio, in orizzontale, obiettivo <b>1×</b>, a 8–10 m di lato. Non serve l'asta.</li>
+      <li>Nell'inquadratura deve starci <b>tutto il volo</b>: i piedi del lanciatore, il punto più alto e il punto di caduta, anche nei lanci storti.</li>
+      <li>Punta la camera ad angolo retto rispetto alla direzione di lancio. Se è un po' storta, o se il lancio devia di lato, il sito lo corregge.</li>
+      <li>Nessuno tra la camera e il volo del peso.</li>
+      <li>Misura col metro la gittata: confrontarla con quella calcolata è il controllo che tutto sia andato bene.</li>
+    </ol>
+    <p><b>Da dove viene la scala, senza asta?</b> Dalla gravità: in volo il peso accelera verso il basso di 9,81 m/s², e questo dice quanti metri vale ogni pixel. Se il peso si avvicina o si allontana dalla camera la curva cambia leggermente, e da lì si ricava di quanto è storto il lancio. Per questo gli <b>fps devono essere giusti</b>.</p>
+  </div>
+  <div class="card guide">
+    <h2>Metodo completo: come disporsi per la ripresa</h2>
     <p>Il sito misura in metri quello che vede in pixel. Funziona solo se il volo del peso avviene <b>su un piano parallelo allo schermo del telefono</b> e se il riferimento sta <b>sullo stesso piano</b>. Quasi tutti gli errori grandi vengono dalla posizione della camera, non dai clic.</p>
 
     <h3>Lo schema (vista dall'alto)</h3>
@@ -439,6 +477,7 @@ const S = {
   hasVideo: false, demo: false, W: 1280, H: 720,
   fileFps: 30, capFps: 30, frame: 0, nFrames: 0,
   ref: null, refDraft: null, ground: null, toe: null, pts: [],
+  mode: 'quick', q: [], qi: 0,   // metodo rapido: 7 tocchi {f,x,y}
   tool: null, tmp: [], drag: null, ghost: null, result: null, videoName: ''
 };
 const vid = $('#vid'), cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage'), view = $('#view');
@@ -543,6 +582,187 @@ function analyze(pts, cal, capFps, toePx) {
   return out;
 }
 
+/* ============================== metodo rapido (7 tocchi) ==============================
+   La scala viene dalla gravità. Il modello è quello di una vera camera: se il lancio devia di lato
+   o la camera è un po' storta, il peso cambia distanza mentre vola e la curva lo rivela.
+   Coordinate del lancio: X in avanti dal punto di rilascio, Y dal suolo, Z di lato. */
+const CAM = {vx: 0, vy: 1, h: 2, lD: 3, yaw: 4, tilt: 5, cx: 6, ch: 7, pitch: 8, lf: 9, fx: 10, fz: 11};
+function camProject(p, X, Y, Z = 0) {   // pixel rispetto al centro dell'immagine, y verso l'alto
+  const x = X - p[6], y = Y - p[7], c = Math.cos(p[4]), s = Math.sin(p[4]);
+  const a = x * c - Z * s, z = Math.exp(p[3]) + x * s + Z * c, cp = Math.cos(p[8]), sp = Math.sin(p[8]);
+  const d = y * sp + z * cp, k = Math.exp(p[9]) / d, u = k * a, w = k * (y * cp - z * sp), ct = Math.cos(p[5]), st = Math.sin(p[5]);
+  return {u: u * ct - w * st, w: u * st + w * ct};
+}
+function camToPlane(p, u, w) {   // inverso di camProject sul piano del lancio (Z = 0)
+  const ct = Math.cos(p[5]), st = Math.sin(p[5]), f = Math.exp(p[9]), D = Math.exp(p[3]);
+  const a = (u * ct + w * st) / f, b = (-u * st + w * ct) / f, cp = Math.cos(p[8]), sp = Math.sin(p[8]), c = Math.cos(p[4]), s = Math.sin(p[4]);
+  // y = z (b cp + sp) / (cp - b sp) = z m ; x c = a (y sp + z cp) ; z = D + x s
+  const m = (b * cp + sp) / (cp - b * sp), q = a * (m * sp + cp), x = q * D / (c - q * s), z = D + x * s;
+  return {X: x + p[6], Y: z * m + p[7]};
+}
+function flightT(vy, h) { return (vy + Math.sqrt(vy * vy + 2 * G * Math.max(h, 0))) / G; }
+function solveLin(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[m][i])) m = r;
+    [M[i], M[m]] = [M[m], M[i]]; if (Math.abs(M[i][i]) < 1e-14) return null;
+    for (let r = i + 1; r < n; r++) { const f = M[r][i] / M[i][i]; for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c]; }
+  }
+  const x = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let c = i + 1; c < n; c++) s -= M[i][c] * x[c]; x[i] = s / M[i][i]; }
+  return x;
+}
+/* balls: [{t,x,y}] in pixel, foot e land: {x,y} in pixel, W e H dell'immagine */
+function quickSolve(balls, foot, land, W, H) {
+  const flip = land.x < balls[0].x ? -1 : 1, long = Math.max(W, H), sg = 2.2 * long / 1280;   // incertezza di un tocco
+  const c = p => ({u: (p.x - W / 2) * flip, w: H / 2 - p.y});
+  const B = balls.map(b => ({t: b.t, ...c(b)})), F = c(foot), L = c(land);
+  const prior = [[3, Math.log(9), .4], [4, 0, rad(20)], [5, 0, rad(2)], [7, 1.5, .35], [8, 0, rad(4)], [9, Math.log(.83 * long), .12], [10, -.2, .3], [11, 0, .25]];
+  const res = p => {
+    const r = [], T = flightT(p[1], p[2]), add = (q, m) => r.push((q.u - m.u) / sg, (q.w - m.w) / sg);
+    B.forEach(b => add(camProject(p, p[0] * b.t, p[2] + p[1] * b.t - G * b.t * b.t / 2), b));
+    add(camProject(p, p[0] * T, 0), L); add(camProject(p, p[10], 0, p[11]), F);
+    prior.forEach(([i, m, s]) => r.push((p[i] - m) / s));
+    return r;
+  };
+  const cost = r => r.reduce((s, x) => s + x * x, 0);
+  const jac = (p, r0) => p.map((x, j) => { const e = 1e-5, q = [...p]; q[j] += e; const r = res(q); return r.map((v, i) => (v - r0[i]) / e); });
+  const normal = J => J.map(a => J.map(b => a.reduce((s, v, i) => s + v * b[i], 0)));
+  // partenza: scala dalla curvatura verticale in pixel
+  const t = B.map(b => b.t), qy = polyfit(t, B.map(b => b.w), 2), qx = polyfit(t, B.map(b => b.u), 1);
+  if (!qy || !qx || !(qy[2] < 0)) return null;
+  const k = -2 * qy[2] / G, f0 = .83 * long; let best = null;
+  for (const yaw of [0, .17, -.17]) {
+    const vx = qx[1] / k, vy = qy[1] / k, h0 = Math.min(3, Math.max(.5, (B[0].w - L.w) / k));
+    let p = [vx, vy, h0, Math.log(f0 / k), yaw, 0, -B[0].u / k, 1.5, 0, Math.log(f0), -.2, 0], r = res(p), C = cost(r), lam = 1e-2;
+    if (!isFinite(C)) continue;
+    for (let it = 0; it < 120; it++) {
+      const J = jac(p, r), A = normal(J), g = J.map(a => -a.reduce((s, v, i) => s + v * r[i], 0));
+      let ok = false, dC = 0;
+      for (let tr = 0; tr < 10; tr++) {
+        const d = solveLin(A.map((row, i) => row.map((v, j) => i === j ? v * (1 + lam) + 1e-12 : v)), g);
+        const q = d && p.map((v, i) => v + d[i]), rq = q && res(q), Cq = rq ? cost(rq) : NaN;
+        if (Cq < C) { dC = C - Cq; p = q; r = rq; C = Cq; lam = Math.max(lam / 5, 1e-9); ok = true; break; }
+        lam *= 6;
+      }
+      if (!ok || dC < 1e-9 * (1 + C)) break;
+    }
+    if (!best || C < best.C) best = {p, r, C};
+  }
+  if (!best || !(best.p[0] > 0)) return null;
+  const {p, r} = best, A = normal(jac(p, r));
+  // incertezze: covarianza del fit propagata alle grandezze mostrate
+  const out = q => { const v = Math.hypot(q[0], q[1]); return [v, deg(Math.atan2(q[1], q[0])), q[2], q[0] * flightT(q[1], q[2])]; };
+  const o0 = out(p), se = o0.map((_, m) => {
+    const g = p.map((x, j) => { const q = [...p]; q[j] += 1e-5; return (out(q)[m] - o0[m]) / 1e-5; }), y = solveLin(A, g);
+    return y ? Math.sqrt(Math.max(0, g.reduce((s, v, i) => s + v * y[i], 0))) : NaN;
+  });
+  const nd = 2 * B.length + 4, rms = Math.sqrt(r.slice(0, nd).reduce((s, x) => s + x * x, 0) / nd);   // in unità di tocco
+  return {p, flip, v0: o0[0], th: rad(o0[1]), h: o0[2], R: o0[3], seV: se[0], seTh: se[1], seH: se[2], seR: se[3], rms,
+    project: (X, Y) => { const q = camProject(p, X, Y); return {x: W / 2 + flip * q.u, y: H / 2 - q.w}; },
+    world: q => { const m = c(q); return camToPlane(p, m.u, m.w); }};
+}
+
+/* passi del metodo rapido: 0 rilascio, 1 fine volo, 2-4 in mezzo, 5 piede, 6 caduta */
+const QS = [
+  ['Il peso al rilascio', 'Cerca il <b>primo fotogramma in cui il peso ha lasciato la mano</b> (◀ −1, +1 ▶), poi tocca il peso.', 'rilascio'],
+  ['Il peso a fine volo', 'Vai all\'<b>ultimo fotogramma prima che il peso tocchi terra</b>, poi tocca il peso.', 'fine volo'],
+  ['Il peso in volo, 1 di 3', 'Tocca il peso. Se non si vede bene, spostati di un fotogramma.', '1'],
+  ['Il peso in volo, 2 di 3', 'Tocca il peso.', '2'],
+  ['Il peso in volo, 3 di 3', 'Tocca il peso.', '3'],
+  ['Il piede davanti', 'Tocca il <b>piede più avanti</b>, dove poggia a terra.', 'piede'],
+  ['Il punto di caduta', 'Tocca il <b>punto a terra dove il peso è caduto</b> (non dove si è fermato).', 'caduta']
+];
+const qDone = () => QS.every((_, i) => S.q[i]);
+let qErr = '';
+function quickGo(i) {   // prepara il passo i, portando il video sul fotogramma utile
+  S.qi = i; S.tool = 'quick'; S.ghost = null;
+  const a = S.q[0], b = S.q[1], own = S.q[i];
+  let f = own ? own.f : null;
+  if (f == null) {
+    if (i === 1 && a) f = a.f + Math.round(0.9 * S.capFps);
+    else if (i >= 2 && i <= 4 && a && b) f = a.f + Math.round((b.f - a.f) * (i - 1) / 4);
+    else if (i === 5 && a) f = a.f;
+    else if (i === 6 && b) f = b.f;
+  }
+  V.z = 1; clampView(); applyView();
+  if (f != null) gotoFrame(f);
+  quickHint();
+}
+function quickNext() {
+  const i = QS.findIndex((_, k) => !S.q[k]);
+  if (i < 0) { S.tool = null; updateTouchAction(); quickHint(); } else quickGo(i);
+}
+function quickHint() {
+  if (S.mode !== 'quick') return;
+  const h = $('#toolHint');
+  if (!S.nFrames) h.innerHTML = 'Scegli il video del lancio: poi bastano 7 tocchi.';
+  else if (S.tool === 'quick') h.innerHTML = `<b>Tocco ${S.qi + 1} di 7.</b> ${QS[S.qi][1]}` + (qErr ? `<br><span class="badc">${qErr}</span>` : '');
+  else if (S.result) { const R = S.result; h.innerHTML = `<b>Fatto:</b> ${fmt(R.v0, 2)} m/s · ${fmt(deg(R.th), 1)}° · altezza ${fmt(R.h, 2)} m · gittata ${fmt(R.R, 2)} m.` + (R.rms > 1.6 ? '<br><span class="badc">Un tocco sembra fuori posto: riguardali.</span>' : ''); }
+  else h.textContent = '';
+  renderQuick();
+}
+function renderQuick() {
+  $('#qlist').innerHTML = QS.map(([t], i) => `<li><button data-q="${i}" class="${S.q[i] ? 'ok' : ''} ${S.tool === 'quick' && S.qi === i && S.nFrames ? 'now' : ''}"><span class="q">${S.q[i] ? '✓' : i + 1}</span>${t}</button></li>`).join('');
+  $('#qlist').querySelectorAll('button').forEach(b => b.onclick = () => {
+    const i = +b.dataset.q; if (!S.nFrames) return;
+    if (i && !S.q[0] || i > 1 && !S.q[1]) return;   // rilascio e fine volo vengono prima
+    qErr = ''; quickGo(i); recalc();
+  });
+  $('#q-undo').disabled = !S.q.some(Boolean);
+  setDone('#dq', qDone(), '✓ fatti');
+}
+function quickCommit(p) {
+  const i = S.qi, f = S.frame, a = S.q[0], b = S.q[1];
+  const min = Math.max(4, Math.round(0.25 * S.capFps));
+  qErr = '';
+  if (i === 0 && b && f > b.f - min) qErr = 'Il rilascio deve venire prima della fine del volo.';
+  if (i === 1 && f < a.f + min) qErr = 'Questo fotogramma è troppo vicino al rilascio: vai più avanti nel video.';
+  if (i >= 2 && i <= 4) {
+    if (f <= a.f || f >= b.f) qErr = 'Serve un fotogramma tra il rilascio e la fine del volo.';
+    else if ([2, 3, 4].some(k => k !== i && S.q[k] && S.q[k].f === f)) qErr = 'Questo fotogramma è già usato: spostati di uno.';
+  }
+  if (qErr) { quickHint(); return; }
+  S.q[i] = {f, x: p.x, y: p.y};
+  if (i < 2) for (const k of [2, 3, 4]) if (S.q[k] && S.q[0] && S.q[1] && (S.q[k].f <= S.q[0].f || S.q[k].f >= S.q[1].f)) S.q[k] = null;
+  quickNext(); recalc();
+}
+function quickUndo() {
+  let i = S.q.length - 1; while (i >= 0 && !S.q[i]) i--;
+  if (i < 0) return;
+  S.q[i] = null; qErr = ''; quickGo(i); recalc();
+}
+function quickAnalyze() {
+  if (!qDone()) return null;
+  const B = S.q.slice(0, 5).sort((a, b) => a.f - b.f).map(p => ({t: (p.f - S.q[0].f) / S.capFps, x: p.x, y: p.y}));
+  const s = quickSolve(B, S.q[5], S.q[6], S.W, S.H);
+  if (!s) return null;
+  const P = B.map(b => ({t: b.t, ...s.world(b)})), h = Math.max(s.h, 0);
+  let ss = 0; P.forEach(q => { ss += (q.X - s.p[0] * q.t) ** 2 + (q.Y - s.h - s.p[1] * q.t + G * q.t * q.t / 2) ** 2; });
+  const out = {quick: true, n: 5, flip: s.flip, v0: s.v0, th: s.th, h: s.h, R: s.R, X0: 0, Y0: s.h, vx: s.p[0], vy: s.p[1], P,
+    seV: s.seV, seTh: s.seTh, seH: s.seH, seR: s.seR, rms: s.rms, rmsCm: Math.sqrt(ss / 5) * 100, project: s.project, yaw: deg(s.p[4]), Xland: s.R};
+  const q = polyfit(P.map(p => p.X), P.map(p => p.Y), 2);
+  if (q) { const [c, b, a] = q, thm = Math.atan(b); out.math = {a, b, c, thm, vm: a < 0 ? Math.sqrt(-G / (2 * a * Math.cos(thm) ** 2)) : NaN, hm: c}; }
+  out.thOpt = thOpt(s.v0, h); out.Ropt = rng(s.v0, out.thOpt, h);
+  return out;
+}
+function showStage() { if (innerWidth <= 980) $('#viewerCard').scrollIntoView({block: 'start'}); }
+function setMode(m, silent) {
+  S.mode = m; qErr = '';
+  const sec = $('#tab-analisi'); sec.classList.toggle('quick', m === 'quick'); sec.classList.toggle('full', m === 'full');
+  $('#m-quick').setAttribute('aria-pressed', m === 'quick'); $('#m-full').setAttribute('aria-pressed', m === 'full');
+  $('#nres').textContent = m === 'quick' ? 3 : 4;
+  if (silent) return;
+  if (S.demo) { loadDemo(); return; }
+  setTool(null); if (m === 'quick') quickResume();
+  recalc();
+}
+function quickResume() { if (S.nFrames && !qDone()) quickNext(); else { S.tool = null; quickHint(); } }
+$('#m-quick').onclick = () => setMode('quick');
+$('#m-full').onclick = () => setMode('full');
+$('#q-undo').onclick = quickUndo;
+$('#q-reset').onclick = () => { S.q = []; qErr = ''; quickResume(); recalc(); };
+
 /* ============================== disegno ============================== */
 const DEMO = {v: 7.2, th: 36, h: 1.85, X0: 0.4, fps: 60, relFrame: 10, G1: {x: 100, y: 640}, s: 1 / 150};
 function demoBall(f) {
@@ -550,6 +770,34 @@ function demoBall(f) {
   const X = DEMO.X0 + DEMO.v * Math.cos(th) * t;
   const Y = Math.max(DEMO.h + DEMO.v * Math.sin(th) * t - 0.5 * G * t * t, 0.06);
   return {x: DEMO.G1.x + X / DEMO.s, y: DEMO.G1.y - Y / DEMO.s};
+}
+// scena di esempio del metodo rapido: vera prospettiva, lancio storto di 8° che si allontana
+const DQ = {v: 7.2, th: 36, h: 1.85, yaw: 8, fps: 60, rel: 10, n: 110};
+DQ.p = [0, 0, 0, Math.log(9), rad(DQ.yaw), 0, 3.1, 1.5, 0, Math.log(1060), 0, 0];
+DQ.T = flightT(DQ.v * Math.sin(rad(DQ.th)), DQ.h); DQ.R = DQ.v * Math.cos(rad(DQ.th)) * DQ.T;
+const dqPx = (X, Y, Z) => { const q = camProject(DQ.p, X, Y, Z); return {x: 640 + q.u, y: 360 - q.w}; };
+function dqBall(f) {
+  const t = (f - DQ.rel) / DQ.fps, th = rad(DQ.th);
+  if (t < 0) return [t * DQ.v * Math.cos(th) * .7, DQ.h + t * DQ.v * Math.sin(th) * .7];
+  if (t >= DQ.T) return [DQ.R + .05, .06];
+  return [DQ.v * Math.cos(th) * t, Math.max(.06, DQ.h + DQ.v * Math.sin(th) * t - G * t * t / 2)];
+}
+function drawQuickScene(g, f) {
+  const sky = g.createLinearGradient(0, 0, 0, 360); sky.addColorStop(0, '#9ec5e8'); sky.addColorStop(1, '#e3eef7');
+  g.fillStyle = sky; g.fillRect(0, 0, 1280, 360);
+  g.fillStyle = '#5f7a4a'; g.fillRect(0, 335, 1280, 25); g.fillStyle = '#86a064'; g.fillRect(0, 360, 1280, 360);
+  const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.beginPath(); pts.forEach((q, i) => { const m = dqPx(...q); i ? g.lineTo(m.x, m.y) : g.moveTo(m.x, m.y); }); g.stroke(); };
+  const ray = (b, r) => [r * Math.cos(rad(b - DQ.yaw)), 0, r * Math.sin(rad(b - DQ.yaw))];
+  [-17.5, 17.5].forEach(b => line([ray(b, 1), ray(b, 9)], 3, '#ffffffcc'));
+  const ring = []; for (let a = 0; a <= 360; a += 15) ring.push([-1 + 1.07 * Math.cos(rad(a)), 0, 1.07 * Math.sin(rad(a))]);
+  line(ring, 3, '#ffffffcc');
+  const [bx, by] = dqBall(f), t = (f - DQ.rel) / DQ.fps, hand = t <= 0 ? [bx - .06, by - .06, 0] : [-.06, DQ.h - .06, 0];
+  line([[-.8, .04, .1], [-.62, .5, .1], [-.42, .95, 0]], 13, '#26374d'); line([[-.2, .04, 0], [-.28, .5, 0], [-.42, .95, 0]], 13, '#26374d');
+  line([[-.42, .95, 0], [-.38, 1.45, 0]], 22, '#c2410c'); line([[-.38, 1.42, 0], [(hand[0] - .38) / 2, (hand[1] + 1.42) / 2 - .03, 0], hand], 9, '#d9a07a');
+  line([[-.2, .04, 0], [-.06, .03, 0]], 9, '#111');
+  const hd = dqPx(-.36, 1.66, 0); g.fillStyle = '#d9a07a'; g.beginPath(); g.arc(hd.x, hd.y, 13, 0, 7); g.fill();
+  const q = dqPx(bx, by, 0), k = Math.exp(DQ.p[9]) / (9 + bx * Math.sin(rad(DQ.yaw)));
+  g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(q.x, q.y, .065 * k, 0, 7); g.fill();
 }
 function drawScene(g, f) {
   const sky = g.createLinearGradient(0, 0, 0, S.H);
@@ -572,12 +820,12 @@ function drawHandle(g, p, color, k, label) {
 function draw() {
   const g = ctx, k = 1 / (V.base * V.z);   // dimensioni costanti sullo schermo, anche con lo zoom
   g.clearRect(0, 0, S.W, S.H);
-  if (S.demo && !S.hasVideo) drawScene(g, S.frame);
+  if (S.demo && !S.hasVideo) (S.mode === 'quick' ? drawQuickScene : drawScene)(g, S.frame);
   g.lineCap = 'round';
-  const cal = buildCal();
+  const quick = S.mode === 'quick', cal = quick ? null : buildCal();
 
   // terreno
-  if (S.ground) {
+  if (S.ground && !quick) {
     g.strokeStyle = '#16a34a'; g.lineWidth = 2 * k; g.setLineDash([8 * k, 6 * k]);
     const a = S.ground.a, b = S.ground.b, dx = b.x - a.x, dy = b.y - a.y;
     g.beginPath(); g.moveTo(a.x - dx * 2, a.y - dy * 2); g.lineTo(b.x + dx * 2, b.y + dy * 2); g.stroke(); g.setLineDash([]);
@@ -585,13 +833,13 @@ function draw() {
   }
   // riferimento
   const rf = S.ref || S.refDraft;
-  if (rf) {
+  if (rf && !quick) {
     g.strokeStyle = '#2563eb'; g.lineWidth = 2.5 * k;
     g.beginPath(); g.moveTo(rf.a.x, rf.a.y); g.lineTo(rf.b.x, rf.b.y); g.stroke();
     drawHandle(g, rf.a, '#2563eb', k); drawHandle(g, rf.b, '#2563eb', k, S.ref ? fmt(S.ref.L, 2) + ' m' : '');
   }
   // pedana
-  if (S.toe) {
+  if (S.toe && !quick) {
     g.strokeStyle = '#9333ea'; g.lineWidth = 2 * k; g.setLineDash([4 * k, 5 * k]);
     if (cal) {
       const up = cal.up;
@@ -606,19 +854,21 @@ function draw() {
 
   // risultato: parabola e vettore
   const R = S.result;
-  if (R && cal) {
+  if (R && (cal || R.quick)) {
+    const toPx = (X, Y) => R.quick ? R.project(X, Y) : toPixel(X, Y, cal, R.flip);
+    if (R.quick) { const a = toPx(0, 0), b = toPx(R.R, 0); g.strokeStyle = '#16a34a'; g.lineWidth = 2 * k; g.setLineDash([8 * k, 6 * k]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.setLineDash([]); }
     g.strokeStyle = '#f59e0b'; g.lineWidth = 3 * k;
     g.beginPath();
     const N = 80, cth = Math.cos(R.th), tth = Math.tan(R.th);
     for (let i = 0; i <= N; i++) {
       const dX = (R.R * i) / N, X = R.X0 + dX;
       const Y = R.Y0 + dX * tth - G * dX * dX / (2 * R.v0 ** 2 * cth ** 2);
-      const p = toPixel(X, Y, cal, R.flip);
+      const p = toPx(X, Y);
       i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y);
     }
     g.stroke();
-    const p0 = toPixel(R.X0, R.Y0, cal, R.flip), len = R.v0 * 0.18;
-    const p1 = toPixel(R.X0 + len * Math.cos(R.th), R.Y0 + len * Math.sin(R.th), cal, R.flip);
+    const p0 = toPx(R.X0, R.Y0), len = R.v0 * 0.18;
+    const p1 = toPx(R.X0 + len * Math.cos(R.th), R.Y0 + len * Math.sin(R.th));
     g.strokeStyle = '#0ea5e9'; g.lineWidth = 3 * k;
     g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
     const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
@@ -626,8 +876,12 @@ function draw() {
     g.lineTo(p1.x - 12 * k * Math.cos(ang - 0.45), p1.y - 12 * k * Math.sin(ang - 0.45));
     g.moveTo(p1.x, p1.y);
     g.lineTo(p1.x - 12 * k * Math.cos(ang + 0.45), p1.y - 12 * k * Math.sin(ang + 0.45)); g.stroke();
-    const pl = toPixel(R.Xland, 0, cal, R.flip);
+    const pl = toPx(R.Xland, 0);
     g.fillStyle = '#f59e0b'; g.beginPath(); g.arc(pl.x, pl.y, 6 * k, 0, 7); g.fill();
+  }
+  if (quick) {
+    S.q.forEach((p, i) => { if (!p) return; const cur = i < 5 && p.f === S.frame; drawHandle(g, p, i > 4 ? '#22c55e' : cur ? '#ffffff' : '#ef4444', k, i === 1 && S.q[6] ? '' : QS[i][2]); });
+    return;
   }
   // punti del peso
   const firstF = S.pts.length ? Math.min(...S.pts.map(q => q.f)) : -1;
@@ -690,11 +944,11 @@ vid.addEventListener('loadedmetadata', async () => {
   const R0 = pendingRestore;
   if (R0 && Math.abs(R0.dur - vid.duration) < 0.06 && R0.W === S.W && R0.H === S.H) {
     setSelectFps(R0.fileFps); $('#capFps').value = R0.capFps || ''; readFps(); recountFrames();
-    S.ref = R0.ref; S.ground = R0.ground; S.toe = R0.toe; S.pts = R0.pts || [];
+    S.ref = R0.ref; S.ground = R0.ground; S.toe = R0.toe; S.pts = R0.pts || []; S.q = R0.q || []; setMode(R0.mode || 'full', true);
     pendingRestore = null; showRestoreBanner();
     showFpsMsg('Analisi ripresa da dove l\'avevi lasciata.');
-    recalc(); gotoFrame(R0.frame || 0);
-  } else await detectFps(true);
+    setTool(null); gotoFrame(R0.frame || 0); if (S.mode === 'quick') quickResume(); recalc();
+  } else { await detectFps(true); if (S.mode === 'quick') { quickResume(); recalc(); showStage(); } }
 });
 vid.addEventListener('error', () => {
   showFpsMsg('Non riesco a leggere questo video. Prova con un file mp4 (H.264) o con il formato originale del telefono.', true);
@@ -733,6 +987,7 @@ $('#fileFps').onchange = () => {
     const m = new Map(); S.pts.forEach(p => m.set(map(p.f), {...p, f: map(p.f)})); S.pts = [...m.values()];
     showFpsMsg('Fps cambiati: i punti sono stati riassegnati ai fotogrammi corrispondenti. Controllali.', true);
   }
+  if (old !== S.fileFps) S.q = S.q.map(p => p && {...p, f: map(p.f)});
   gotoFrame(map(S.frame)); recalc();
 };
 $('#capFps').onchange = () => { readFps(); updateTransport(); recalc(); };
@@ -811,7 +1066,7 @@ const HINTS = {
 function setTool(t) {
   S.tool = t; S.tmp = []; S.ghost = null;
   document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
-  $('#toolHint').textContent = HINTS[t || 'none'];
+  if (S.mode === 'quick') quickHint(); else $('#toolHint').textContent = HINTS[t || 'none'];
   updateTouchAction(); draw();
 }
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(S.tool === b.dataset.tool ? null : b.dataset.tool));
@@ -823,6 +1078,7 @@ $('#b-clearpts').onclick = () => { S.pts = []; recalc(); };
 
 // conferma di un punto (al rilascio del dito o del mouse)
 function commit(p) {
+  if (S.tool === 'quick') { quickCommit(p); return; }
   if (S.tool === 'ref' || S.tool === 'ground') {
     if (!S.tmp.length) { if (S.tool === 'ref') { S.ref = null; S.refDraft = null; $('#refForm').style.display = 'none'; } else S.ground = null; }
     S.tmp.push({x: p.x, y: p.y});
@@ -868,6 +1124,7 @@ function handles() {
   // con uno strumento attivo si spostano solo i suoi punti (al telefono i punti sono vicinissimi);
   // senza strumento si può spostare tutto
   const hs = [], rf = S.ref || S.refDraft, free = !S.tool;
+  if (S.mode === 'quick') { if (free) S.q.forEach(o => o && hs.push({o, self: true})); return hs; }
   if (rf && free) hs.push({o: rf, k: 'a'}, {o: rf, k: 'b'});
   if (S.ground && free) hs.push({o: S.ground, k: 'a'}, {o: S.ground, k: 'b'});
   if (S.toe && free) hs.push({o: S, k: 'toe'});
@@ -958,14 +1215,15 @@ function hideLoupe() { lp.style.display = 'none'; }
 
 /* ============================== ricalcolo e pannello ============================== */
 function resetAnalysis() {
-  S.ref = S.refDraft = S.ground = S.toe = null; S.pts = []; S.tmp = []; S.result = null; S.tool = null;
+  S.ref = S.refDraft = S.ground = S.toe = null; S.pts = []; S.tmp = []; S.result = null; S.tool = null; S.q = []; S.qi = 0; qErr = '';
   $('#refForm').style.display = 'none';
   setTool(null); V.z = 1; clampView(); applyView();
+  if (S.mode === 'quick') quickHint();
   recalc();
 }
 function recalc() {
   const cal = buildCal();
-  S.result = (cal && S.pts.length >= 4) ? analyze(S.pts, cal, S.capFps, S.toe) : null;
+  S.result = S.mode === 'quick' ? quickAnalyze() : (cal && S.pts.length >= 4) ? analyze(S.pts, cal, S.capFps, S.toe) : null;
   render(); draw(); saveAnalysis();
 }
 
@@ -973,18 +1231,18 @@ function recalc() {
 const AKEY = 'getto-peso-v3-analisi';
 let saveTimer = null, pendingRestore = null;
 function saveAnalysis() {
-  if (!S.hasVideo || !(S.ref || S.ground || S.pts.length)) return;
+  if (!S.hasVideo || !(S.ref || S.ground || S.pts.length || S.q.some(Boolean))) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(AKEY, JSON.stringify({name: S.videoName, dur: vid.duration, W: S.W, H: S.H, fileFps: S.fileFps,
-      capFps: $('#capFps').value, ref: S.ref, ground: S.ground, toe: S.toe, pts: S.pts, frame: S.frame, ts: Date.now()})); } catch (_) {}
+      capFps: $('#capFps').value, ref: S.ref, ground: S.ground, toe: S.toe, pts: S.pts, mode: S.mode, q: S.q, frame: S.frame, ts: Date.now()})); } catch (_) {}
   }, 300);
 }
 function showRestoreBanner() {
   const b = $('#restoreMsg');
   if (!pendingRestore) { b.style.display = 'none'; return; }
   b.style.display = '';
-  $('#restoreTxt').textContent = `C'è un'analisi non finita: video «${pendingRestore.name || 'senza nome'}», ${(pendingRestore.pts || []).length} punti (${new Date(pendingRestore.ts).toLocaleString('it-IT')}). Riseleziona lo stesso video per riprenderla.`;
+  $('#restoreTxt').textContent = `C'è un'analisi non finita: video «${pendingRestore.name || 'senza nome'}», ${pendingRestore.mode === 'quick' ? (pendingRestore.q || []).filter(Boolean).length + ' tocchi' : (pendingRestore.pts || []).length + ' punti'} (${new Date(pendingRestore.ts).toLocaleString('it-IT')}). Riseleziona lo stesso video per riprenderla.`;
 }
 try { pendingRestore = JSON.parse(localStorage.getItem(AKEY) || 'null'); } catch (_) { pendingRestore = null; }
 $('#restoreDiscard').onclick = () => { pendingRestore = null; try { localStorage.removeItem(AKEY); } catch (_) {} showRestoreBanner(); };
@@ -1003,6 +1261,8 @@ function render() {
   $('#ptlist').querySelectorAll('button').forEach(b => b.onclick = () => { S.pts = S.pts.filter(p => p.f !== +b.dataset.f); recalc(); });
   $('#resEmpty').style.display = R ? 'none' : '';
   $('#resBox').style.display = R ? '' : 'none';
+  if (S.mode === 'quick') quickHint();
+  if (!R && S.mode === 'quick') { const m = QS.length - S.q.filter(Boolean).length; $('#resEmpty').textContent = m ? `I risultati compaiono dopo i 7 tocchi${S.nFrames && m < 7 ? ` (ne mancano ${m})` : ''}.` : 'Con questi tocchi non esce una parabola: riguarda i punti del peso.'; return; }
   if (!R) { if (S.nFrames) { $('#resEmpty').textContent = !cal ? 'Servono scala e terreno (passo 2) e almeno 4 punti del peso.' : `Servono almeno 4 punti del peso (ne hai ${S.pts.length}).`; } return; }
 
   const pm = (v, e, d) => e !== undefined ? ` ± ${fmt(e, d)}` : '';
@@ -1026,8 +1286,16 @@ function render() {
 
   // qualità
   const notes = []; let level = 'ok';
-  if (R.n < 6) { notes.push(`Pochi punti (${R.n}): meglio almeno 6.`); level = 'warn'; }
-  if (R.rmsCm > 4) { notes.push(`Scarto dei punti dalla parabola alto (${fmt(R.rmsCm, 1)} cm): rivedi i clic.`); level = 'warn'; }
+  if (R.quick) {
+    if (R.rms > 1.6) { notes.push('⚠ I tocchi non stanno bene su una parabola: almeno uno è fuori posto, oppure il telefono si è mosso. Riguardali.'); level = 'warn'; }
+    else notes.push(`✓ I tocchi stanno su una parabola (scarto ${fmt(R.rmsCm, 1)} cm).`);
+    if (R.h < 1.1 || R.h > 2.7 || R.v0 > 14) { notes.push('⚠ Altezza o velocità poco credibili: controlla gli fps del video.'); level = 'warn'; }
+    if (Math.abs(R.yaw) > 25) { notes.push('⚠ Camera o lancio molto storti: il risultato è meno affidabile.'); level = 'warn'; }
+    else if (Math.abs(R.yaw) >= 4) notes.push(`Lancio o camera storti di circa ${fmt(Math.abs(R.yaw), 0)}°: già corretto.`);
+    if (S.demo) notes.push(`<b>Valori veri dell'esempio</b> (lancio storto di ${DQ.yaw}°): ${fmt(DQ.v, 2)} m/s · ${fmt(DQ.th, 1)}° · ${fmt(DQ.h, 2)} m · gittata ${fmt(DQ.R, 2)} m.`);
+  }
+  else if (R.n < 6) { notes.push(`Pochi punti (${R.n}): meglio almeno 6.`); level = 'warn'; }
+  if (R.quick) {} else if (R.rmsCm > 4) { notes.push(`Scarto dei punti dalla parabola alto (${fmt(R.rmsCm, 1)} cm): rivedi i clic.`); level = 'warn'; }
   else notes.push(`Scarto dei punti dalla parabola: ${fmt(R.rmsCm, 1)} cm.`);
   if (R.gEst !== undefined) {
     const dev = Math.abs(R.gEst - G) / G;
@@ -1036,9 +1304,10 @@ function render() {
   }
   const q = $('#r-qual'); q.innerHTML = notes.join('<br>'); q.classList.toggle('warn', level === 'warn');
 
+  showMeas();
   const M = R.math;
   $('#r-math').innerHTML = M ? `
-    Fit y = ax² + bx + c sui punti in metri (x dal punto 0 del terreno):<br>
+    Fit y = ax² + bx + c sui punti in metri (x dal ${R.quick ? 'punto di rilascio, quindi x₀ = 0' : 'punto 0 del terreno'}):<br>
     a = <b>${fmt(M.a, 4)}</b> · b = <b>${fmt(M.b, 3)}</b> · c = <b>${fmt(M.c, 3)}</b><br>
     Tangente nel punto di rilascio: 2a·x₀ + b → θ = <b>${fmt(deg(M.thm), 1)}°</b><br>
     Da a = −g / (2 v₀² cos²θ) → v₀ = <b>${fmt(M.vm, 2)} m/s</b><br>
@@ -1046,6 +1315,15 @@ function render() {
     <i>Confronto con il metodo fisico: ${fmt(deg(R.th), 1)}° e ${fmt(R.v0, 2)} m/s. Se la differenza è grande, i punti sono pochi o troppo rumorosi.</i>` :
     'Servono almeno 4 punti.';
 }
+
+function showMeas() {   // controllo col metro: indipendente dal video
+  const R = S.result, m = parseFloat($('#rMeas').value), b = $('#r-meas');
+  if (!R || !R.quick || !(m > 0)) { b.style.display = 'none'; return; }
+  const d = R.R - m, bad = Math.abs(d) > Math.max(0.05 * m, 2 * (R.seR || 0));
+  b.style.display = ''; b.classList.toggle('warn', bad);
+  b.textContent = `Calcolata ${fmt(R.R, 2)} m, misurata ${fmt(m, 2)} m: differenza ${fmt(Math.abs(d), 2)} m (${fmt(Math.abs(d) / m * 100, 1)}%). ` + (bad ? 'È troppa: ricontrolla i tocchi, gli fps e la misura col metro.' : 'Vanno d\'accordo.');
+}
+$('#rMeas').addEventListener('input', showMeas);
 
 /* ============================== demo ============================== */
 function loadDemo() {
@@ -1055,6 +1333,12 @@ function loadDemo() {
   vid.style.display = 'none'; $('#emptyMsg').style.display = 'none';
   setStageSize();
   setSelectFps(60); $('#capFps').value = ''; readFps();
+  S.q = []; S.qi = 0; qErr = '';
+  if (S.mode === 'quick') {
+    S.nFrames = DQ.n; S.ref = S.refDraft = S.ground = S.toe = null; S.pts = []; S.tmp = []; S.frame = 0;
+    showFpsMsg('Lancio di esempio, simulato e un po\' storto: fai tu i 7 tocchi. Alla fine vedi quanto ti sei avvicinato ai valori veri.');
+    updateTransport(); quickNext(); recalc(); showStage(); return;
+  }
   S.nFrames = 90;
   S.ground = {a: {x: 100, y: 640}, b: {x: 1180, y: 640}};
   S.ref = {a: {x: 60, y: 640}, b: {x: 60, y: 490}, L: 1.0};
@@ -1071,7 +1355,7 @@ function loadDemo() {
 }
 $('#b-demo').onclick = () => {
   const b = $('#b-demo');
-  if (S.hasVideo && (S.pts.length || S.ref || S.ground) && !b.dataset.armed) {
+  if (S.hasVideo && (S.pts.length || S.ref || S.ground || S.q.some(Boolean)) && !b.dataset.armed) {
     b.dataset.armed = '1'; b.textContent = 'Tocca ancora: l\'analisi attuale verrà sostituita';
     setTimeout(() => { delete b.dataset.armed; b.textContent = 'Prova con dati di esempio'; }, 4000); return;
   }
@@ -1097,7 +1381,7 @@ $('#b-save').onclick = () => {
             Rpred: R.Rofficial !== undefined ? R.Rofficial : R.R, Rmeas: isFinite(meas) ? meas : null,
             gEst: R.gEst ?? null, n: R.n});
   persist(); renderRegistro();
-  $('#rMeas').value = '';
+  $('#rMeas').value = ''; showMeas();
   showSave(`Salvato: ${pair} · ${phase} · tentativo ${attempt}.`);
 };
 function renderRegistro() {
@@ -1295,7 +1579,7 @@ $('#b-print').onclick = () => {
     <tr><td>Altezza di rilascio</td><td>${fmt(R.h, 2)} m${R.seH !== undefined ? ' ± ' + fmt(R.seH, 2) : ''}</td></tr>
     <tr><td>Gittata prevista</td><td>${fmt(R.Rofficial !== undefined ? R.Rofficial : R.R, 2)} m</td></tr>
     <tr><td>Angolo ottimo teorico</td><td>${fmt(deg(R.thOpt), 1)}°</td></tr>
-    <tr><td>g stimata dal video</td><td>${R.gEst !== undefined ? fmt(R.gEst, 1) + ' m/s²' : '—'}</td></tr>
+    ${R.quick ? '' : `<tr><td>g stimata dal video</td><td>${R.gEst !== undefined ? fmt(R.gEst, 1) + ' m/s²' : '—'}</td></tr>`}
     <tr><td>Punti / scarto</td><td>${R.n} / ${fmt(R.rmsCm, 1)} cm</td></tr></table>`;
   setTimeout(() => window.print(), 50);
 };
@@ -1312,7 +1596,7 @@ $('#toGuide').onclick = e => { e.preventDefault(); showTab('guida'); scrollTo(0,
 
 /* avvio */
 setStageSize(); readFps(); setTool(null); showRestoreBanner(); render(); renderRegistro(); draw();
-window.__app = {S, V, centerOn, analyze, buildCal, toWorld, rng, thOpt, gotoFrame, loadDemo, setTool};   // per i test
+window.__app = {S, V, centerOn, analyze, buildCal, toWorld, rng, thOpt, gotoFrame, loadDemo, setTool, setMode, quickSolve, dqBall, dqPx, DQ};   // per i test
 </script>
 </body>
 </html>
